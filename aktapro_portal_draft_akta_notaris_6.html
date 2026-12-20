@@ -1,0 +1,2675 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AktaPro — Portal Draft Akta Notaris</title>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Mammoth.js for Word (.docx) import -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
+  <!-- SheetJS (XLSX) for Excel/CSV bulk import & template download -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              50: '#f0f4f9',
+              100: '#d9e3f0',
+              200: '#b3c7e1',
+              700: '#1e3a5f',
+              800: '#142844',
+              900: '#0b192c',
+              950: '#060f1c',
+            },
+            gold: {
+              50: '#fdf9ec',
+              100: '#f9efcc',
+              200: '#f3dc93',
+              400: '#e2b543',
+              500: '#d4a028',
+              600: '#b3801a',
+              700: '#8a5f16',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .premium-blur {
+      filter: blur(5px);
+      user-select: none;
+      pointer-events: none;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    @media print {
+      @page { margin: 1.5cm; }
+      body { background: #ffffff !important; }
+      body > *:not(#print-only-container) { display: none !important; }
+      #print-only-container {
+        display: block !important;
+        width: 100%;
+        color: #000000;
+        background: #ffffff;
+        padding: 0;
+        margin: 0;
+      }
+      #print-only-container pre {
+        white-space: pre-wrap;
+        word-wrap: break-word;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 11.5pt;
+        line-height: 1.6;
+        color: #000000;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- Dedicated Print Container (only visible during Print / Save as PDF) -->
+  <div id="print-only-container" class="hidden"></div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+  <!-- Top Navigation Bar (Desktop & Mobile Header) -->
+  <header class="bg-navy-900 text-white shadow-md sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <!-- Brand Logo -->
+        <div class="flex items-center gap-3 cursor-pointer" onclick="app.navigate('katalog')">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center shadow-inner text-navy-950">
+            <i class="fa-solid fa-scale-balanced text-lg"></i>
+          </div>
+          <div>
+            <div class="font-bold text-lg tracking-tight leading-none flex items-center gap-1.5">
+              <span>AktaPro</span>
+              <span class="hidden sm:inline-block text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-gold-500/20 text-gold-400 border border-gold-500/30">Portal Notaris</span>
+            </div>
+            <p class="text-[11px] text-slate-300 mt-0.5">Portal Draft Akta Notaris Indonesia</p>
+          </div>
+        </div>
+
+        <!-- Desktop Navigation Links -->
+        <nav class="hidden md:flex items-center gap-1" id="desktop-nav">
+          <button onclick="app.navigate('katalog')" data-nav="katalog" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition-colors text-white bg-navy-800">
+            <i class="fa-solid fa-folder-open mr-1.5 text-gold-400"></i>Katalog Akta
+          </button>
+          <button onclick="app.navigate('upgrade')" data-nav="upgrade" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition-colors text-slate-300 hover:text-white hover:bg-navy-800">
+            <i class="fa-solid fa-crown mr-1.5 text-gold-400"></i>Langganan & Bayar
+          </button>
+          <button onclick="app.navigate('riwayat')" data-nav="riwayat" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition-colors text-slate-300 hover:text-white hover:bg-navy-800">
+            <i class="fa-solid fa-clock-rotate-left mr-1.5 text-gold-400"></i>Riwayat
+          </button>
+          <button id="nav-admin-desktop" onclick="app.navigate('admin')" data-nav="admin" class="nav-btn hidden px-3.5 py-2 rounded-lg text-sm font-medium transition-colors text-slate-300 hover:text-white hover:bg-navy-800">
+            <i class="fa-solid fa-shield-halved mr-1.5 text-gold-400"></i>Panel Admin
+          </button>
+        </nav>
+
+        <!-- Right Side: Auth Status / Member Badge -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <div id="header-user-area" class="hidden items-center gap-2.5">
+            <div class="hidden sm:flex flex-col items-end leading-tight">
+              <span id="header-user-name" class="text-sm font-semibold text-white truncate max-w-[140px]">Pengguna</span>
+              <span id="header-user-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 mt-0.5">Member Gratis</span>
+            </div>
+            <button onclick="app.openAuthModal('account')" title="Profil & Ganti Akun" class="w-9 h-9 rounded-full bg-navy-800 border border-gold-400/40 flex items-center justify-center text-gold-400 hover:bg-navy-700 transition">
+              <i class="fa-solid fa-user text-sm"></i>
+            </button>
+          </div>
+          <button id="header-login-btn" onclick="app.openAuthModal('login')" class="px-4 py-2 rounded-xl bg-gradient-to-r from-gold-500 to-gold-600 hover:from-gold-400 hover:to-gold-500 text-navy-950 font-semibold text-sm shadow transition flex items-center gap-1.5">
+            <i class="fa-solid fa-right-to-bracket"></i>
+            <span>Masuk</span>
+          </button>
+          <!-- Mobile Hamburger -->
+          <button onclick="app.toggleMobileMenu()" class="md:hidden p-2 rounded-lg text-slate-300 hover:text-white hover:bg-navy-800">
+            <i id="mobile-menu-icon" class="fa-solid fa-bars text-lg"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Menu -->
+    <div id="mobile-menu" class="hidden md:hidden bg-navy-950 border-t border-navy-800 px-4 py-3 space-y-1">
+      <div id="mobile-user-summary" class="hidden pb-3 mb-2 border-b border-navy-800 flex items-center justify-between">
+        <div>
+          <p id="mobile-user-name" class="text-sm font-semibold text-white">Pengguna</p>
+          <p id="mobile-user-expiry" class="text-[11px] text-slate-400">Status: Member Gratis</p>
+        </div>
+        <span id="mobile-user-badge" class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300">Gratis</span>
+      </div>
+      <button onclick="app.navigate('katalog'); app.toggleMobileMenu(false)" class="w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-slate-200 hover:bg-navy-800 flex items-center gap-2.5">
+        <i class="fa-solid fa-folder-open text-gold-400 w-5"></i>Katalog Akta
+      </button>
+      <button onclick="app.navigate('upgrade'); app.toggleMobileMenu(false)" class="w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-slate-200 hover:bg-navy-800 flex items-center gap-2.5">
+        <i class="fa-solid fa-crown text-gold-400 w-5"></i>Upgrade & Pembayaran
+      </button>
+      <button onclick="app.navigate('riwayat'); app.toggleMobileMenu(false)" class="w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-slate-200 hover:bg-navy-800 flex items-center gap-2.5">
+        <i class="fa-solid fa-clock-rotate-left text-gold-400 w-5"></i>Riwayat Langganan
+      </button>
+      <button id="nav-admin-mobile" onclick="app.navigate('admin'); app.toggleMobileMenu(false)" class="hidden w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-slate-200 hover:bg-navy-800 flex items-center gap-2.5">
+        <i class="fa-solid fa-shield-halved text-gold-400 w-5"></i>Panel Admin
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-24 md:pb-10">
+
+    <!-- Status Banner for Logged-in Users -->
+    <div id="status-banner" class="hidden mb-6 rounded-2xl p-4 sm:p-5 bg-white border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="flex items-start sm:items-center gap-3.5">
+        <div id="banner-icon-box" class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 bg-emerald-50 text-emerald-600">
+          <i class="fa-solid fa-id-card text-lg"></i>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="text-sm sm:text-base font-bold text-navy-900" id="banner-title">Status Akun: Member Gratis</h2>
+            <span id="banner-pill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">GRATIS</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600 mt-0.5" id="banner-desc">Anda dapat mengakses seluruh draft akta berlabel Gratis. Upgrade ke Premium untuk membuka semua 12+ draft akta lengkap.</p>
+        </div>
+      </div>
+      <div id="banner-cta-wrap" class="flex items-center gap-2 shrink-0">
+        <button onclick="app.navigate('upgrade')" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 font-semibold text-xs sm:text-sm transition shadow-sm flex items-center justify-center gap-2">
+          <i class="fa-solid fa-crown"></i> Upgrade ke Premium
+        </button>
+      </div>
+    </div>
+
+    <!-- VIEW 1: KATALOG DRAFT AKTA -->
+    <section id="view-katalog" class="space-y-6">
+      <!-- Hero Compact -->
+      <div class="rounded-2xl bg-gradient-to-br from-navy-900 via-navy-800 to-navy-950 text-white p-6 sm:p-8 shadow-lg relative overflow-hidden">
+        <div class="absolute -right-10 -top-10 w-48 h-48 rounded-full bg-gold-500/10 blur-2xl pointer-events-none"></div>
+        <div class="relative z-10 max-w-3xl">
+          <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-gold-400 bg-gold-500/10 border border-gold-500/30 rounded-full px-3 py-1 mb-3">
+            <i class="fa-solid fa-certificate"></i> Referensi Draft Akta Notaris Terstruktur
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
+            Katalog Draft Akta Notaris &amp; Perjanjian Hukum Indonesia
+          </h1>
+          <p class="text-slate-300 text-sm sm:text-base mt-2 leading-relaxed">
+            Temukan template akta otentik dan surat perjanjian siap pakai untuk kebutuhan korporasi, properti, perjanjian, maupun keluarga. Tersedia akses <strong class="text-emerald-300">Gratis</strong> dan <strong class="text-gold-400">Premium</strong>.
+          </p>
+        </div>
+      </div>
+
+      <!-- Search & Filters -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-4">
+        <div class="flex flex-col lg:flex-row gap-3">
+          <div class="relative flex-1">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+            <input id="search-input" type="text" oninput="app.renderCatalog()" placeholder="Cari judul akta, kata kunci (contoh: PT, AJB, Sewa, Kuasa)..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 focus:border-navy-700 focus:ring-2 focus:ring-navy-700/15 outline-none text-sm transition" />
+          </div>
+          <div class="flex flex-wrap sm:flex-nowrap gap-2">
+            <select id="filter-category" onchange="app.renderCatalog()" class="flex-1 sm:w-44 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-700 focus:border-navy-700 outline-none">
+              <option value="Semua">Semua Kategori</option>
+              <option value="Korporasi">Korporasi</option>
+              <option value="Properti">Properti</option>
+              <option value="Perjanjian">Perjanjian</option>
+              <option value="Keluarga">Keluarga</option>
+              <option value="Umum">Umum</option>
+            </select>
+            <select id="filter-access" onchange="app.renderCatalog()" class="flex-1 sm:w-40 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-700 focus:border-navy-700 outline-none">
+              <option value="Semua">Semua Akses</option>
+              <option value="gratis">Gratis</option>
+              <option value="premium">Premium</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex items-center justify-between text-xs text-slate-500 pt-1 border-t border-slate-100">
+          <span id="catalog-count">Menampilkan 0 draft akta</span>
+          <span class="hidden sm:inline">Klik kartu akta untuk membaca, menyalin, atau mengunduh/mencetak</span>
+        </div>
+      </div>
+
+      <!-- Cards Grid -->
+      <div id="catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Pagination Controls -->
+      <div id="catalog-pagination" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <p id="pagination-info" class="text-xs sm:text-sm text-slate-600 font-medium">Menampilkan 0–0 dari 0 akta</p>
+        <div id="pagination-buttons" class="flex flex-wrap items-center justify-center gap-1.5">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: UPGRADE & PEMBAYARAN -->
+    <section id="view-upgrade" class="hidden space-y-6">
+      <div class="text-center max-w-2xl mx-auto">
+        <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-gold-700 bg-gold-100 px-3 py-1 rounded-full">
+          <i class="fa-solid fa-crown"></i> Keanggotaan Premium AktaPro
+        </span>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-navy-900 mt-3">Pilih Paket Langganan Anda</h1>
+        <p class="text-sm sm:text-base text-slate-600 mt-2">Buka seluruh akses ke semua draft akta notaris Premium (Korporasi, AJB Properti, JV, Wasiat, Yayasan, dan pembaruan berikutnya).</p>
+      </div>
+
+      <!-- Pricing Plans -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5 max-w-4xl mx-auto">
+        <!-- Bulanan -->
+        <div id="plan-card-bulanan" onclick="app.selectPlan('bulanan')" class="cursor-pointer bg-white rounded-2xl border-2 border-slate-200 p-6 shadow-sm hover:border-navy-700 transition relative">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-bold text-navy-900">Paket Bulanan</h3>
+            <span class="w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center plan-radio"></span>
+          </div>
+          <div class="mt-4 flex items-baseline gap-1">
+            <span class="text-3xl font-extrabold text-navy-900">Rp 99.000</span>
+            <span class="text-sm text-slate-500">/ bulan</span>
+          </div>
+          <ul class="mt-5 space-y-2.5 text-sm text-slate-600">
+            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-500"></i> Akses semua draft akta Gratis &amp; Premium</li>
+            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-500"></i> Bebas salin teks &amp; cetak/unduh PDF</li>
+            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-500"></i> Masa aktif 30 hari kalender</li>
+          </ul>
+        </div>
+
+        <!-- Tahunan -->
+        <div id="plan-card-tahunan" onclick="app.selectPlan('tahunan')" class="cursor-pointer bg-white rounded-2xl border-2 border-gold-500 p-6 shadow-md transition relative overflow-hidden">
+          <div class="absolute top-0 right-0 bg-gradient-to-l from-gold-500 to-gold-600 text-navy-950 text-[11px] font-extrabold px-3 py-1 rounded-bl-xl uppercase tracking-wide">
+            Hemat 24%
+          </div>
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-bold text-navy-900">Paket Tahunan</h3>
+            <span class="w-5 h-5 rounded-full border-2 border-gold-500 bg-gold-500 flex items-center justify-center plan-radio">
+              <i class="fa-solid fa-check text-[10px] text-white"></i>
+            </span>
+          </div>
+          <div class="mt-4 flex items-baseline gap-1">
+            <span class="text-3xl font-extrabold text-navy-900">Rp 899.000</span>
+            <span class="text-sm text-slate-500">/ tahun</span>
+          </div>
+          <p class="text-xs text-emerald-600 font-semibold mt-1">Setara Rp 74.916 / bulan (lebih hemat Rp 289.000)</p>
+          <ul class="mt-4 space-y-2.5 text-sm text-slate-600">
+            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-500"></i> Semua fitur Paket Bulanan</li>
+            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-500"></i> Prioritas update draft akta terbaru</li>
+            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-500"></i> Masa aktif 365 hari kalender</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Payment Methods & Confirmation Form -->
+      <div class="max-w-4xl mx-auto bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-navy-900 text-white px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="font-bold text-base">Metode Pembayaran</h3>
+            <p class="text-xs text-slate-300">Pilih QRIS, Transfer Bank, atau DANA sesuai kenyamanan Anda</p>
+          </div>
+          <div class="text-left sm:text-right">
+            <span class="text-[11px] text-slate-300 block">Total Tagihan:</span>
+            <span id="payment-total-label" class="text-lg font-extrabold text-gold-400">Rp 899.000</span>
+          </div>
+        </div>
+
+        <div class="p-5 sm:p-6 space-y-6">
+          <!-- Method Tabs -->
+          <div class="grid grid-cols-3 gap-2 sm:gap-3">
+            <button onclick="app.selectPaymentMethod('QRIS')" data-method="QRIS" class="pay-tab py-3 px-2 rounded-xl border-2 border-navy-900 bg-navy-50 text-navy-900 font-bold text-xs sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-1.5 transition">
+              <i class="fa-solid fa-qrcode text-base"></i> <span>QRIS</span>
+            </button>
+            <button onclick="app.selectPaymentMethod('Transfer Bank')" data-method="Transfer Bank" class="pay-tab py-3 px-2 rounded-xl border-2 border-slate-200 bg-white text-slate-600 font-semibold text-xs sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-1.5 transition hover:border-slate-300">
+              <i class="fa-solid fa-building-columns text-base"></i> <span>Transfer Bank</span>
+            </button>
+            <button onclick="app.selectPaymentMethod('DANA')" data-method="DANA" class="pay-tab py-3 px-2 rounded-xl border-2 border-slate-200 bg-white text-slate-600 font-semibold text-xs sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-1.5 transition hover:border-slate-300">
+              <i class="fa-solid fa-wallet text-base"></i> <span>DANA</span>
+            </button>
+          </div>
+
+          <!-- Method Detail: QRIS -->
+          <div id="method-detail-qris" class="bg-slate-50 rounded-2xl border border-slate-200 p-5 flex flex-col md:flex-row items-center gap-6">
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm shrink-0 text-center">
+              <div class="flex items-center justify-between text-[10px] font-extrabold tracking-widest text-navy-900 mb-2 border-b pb-1.5">
+                <span class="text-red-600">QRIS</span>
+                <span class="text-slate-500">GPN</span>
+              </div>
+              <!-- Crisp Inline SVG QR Code Illustration -->
+              <svg width="160" height="160" viewBox="0 0 160 160" class="mx-auto" xmlns="http://www.w3.org/2000/svg" aria-label="Ilustrasi QRIS AktaPro">
+                <rect width="160" height="160" fill="#ffffff"/>
+                <rect x="8" y="8" width="44" height="44" fill="#0b192c" rx="4"/>
+                <rect x="16" y="16" width="28" height="28" fill="#ffffff" rx="2"/>
+                <rect x="22" y="22" width="16" height="16" fill="#0b192c" rx="1"/>
+                <rect x="108" y="8" width="44" height="44" fill="#0b192c" rx="4"/>
+                <rect x="116" y="16" width="28" height="28" fill="#ffffff" rx="2"/>
+                <rect x="122" y="22" width="16" height="16" fill="#0b192c" rx="1"/>
+                <rect x="8" y="108" width="44" height="44" fill="#0b192c" rx="4"/>
+                <rect x="16" y="116" width="28" height="28" fill="#ffffff" rx="2"/>
+                <rect x="22" y="122" width="16" height="16" fill="#0b192c" rx="1"/>
+                <rect x="64" y="12" width="8" height="8" fill="#0b192c"/>
+                <rect x="80" y="12" width="16" height="8" fill="#0b192c"/>
+                <rect x="64" y="28" width="16" height="8" fill="#0b192c"/>
+                <rect x="88" y="36" width="8" height="16" fill="#0b192c"/>
+                <rect x="12" y="64" width="16" height="8" fill="#0b192c"/>
+                <rect x="36" y="64" width="8" height="16" fill="#0b192c"/>
+                <rect x="12" y="84" width="8" height="12" fill="#0b192c"/>
+                <rect x="28" y="88" width="24" height="8" fill="#0b192c"/>
+                <rect x="60" y="60" width="40" height="40" fill="#fdf9ec" stroke="#d4a028" stroke-width="2" rx="6"/>
+                <text x="80" y="84" text-anchor="middle" font-size="11" font-weight="800" fill="#0b192c" font-family="Inter, sans-serif">AktaPro</text>
+                <rect x="112" y="64" width="16" height="8" fill="#0b192c"/>
+                <rect x="136" y="64" width="12" height="16" fill="#0b192c"/>
+                <rect x="112" y="84" width="24" height="8" fill="#0b192c"/>
+                <rect x="144" y="88" width="8" height="12" fill="#0b192c"/>
+                <rect x="64" y="112" width="16" height="8" fill="#0b192c"/>
+                <rect x="88" y="112" width="16" height="16" fill="#0b192c"/>
+                <rect x="116" y="112" width="12" height="12" fill="#0b192c"/>
+                <rect x="136" y="116" width="16" height="8" fill="#0b192c"/>
+                <rect x="64" y="132" width="8" height="20" fill="#0b192c"/>
+                <rect x="80" y="140" width="24" height="12" fill="#0b192c"/>
+                <rect x="112" y="136" width="16" height="16" fill="#0b192c"/>
+                <rect x="136" y="132" width="16" height="20" fill="#0b192c"/>
+              </svg>
+              <p class="text-[11px] font-bold text-navy-900 mt-2">AktaPro Legal Nusantara</p>
+              <p class="text-[10px] text-slate-500">NMID: ID1026000012345</p>
+            </div>
+            <div class="space-y-3 text-sm">
+              <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-gold-100 text-gold-700 font-bold text-xs">
+                Nominal Otomatis: <span id="qris-amount">Rp 899.000</span>
+              </div>
+              <h4 class="font-bold text-navy-900 text-base">Panduan Pembayaran via QRIS</h4>
+              <ol class="list-decimal list-inside space-y-1.5 text-slate-600 text-xs sm:text-sm">
+                <li>Buka aplikasi m-Banking atau e-wallet Anda (BCA Mobile, Livin', BRImo, GoPay, OVO, DANA, ShopeePay).</li>
+                <li>Pilih menu <strong>Scan QR / QRIS</strong> dan arahkan kamera ke kode QR di samping.</li>
+                <li>Pastikan nama merchant adalah <strong>AktaPro Legal Nusantara</strong>.</li>
+                <li>Masukkan nominal tepat sebesar <strong id="qris-amount-inline" class="text-navy-900">Rp 899.000</strong> lalu selesaikan pembayaran.</li>
+                <li>Simpan tangkapan layar bukti bayar dan unggah pada formulir konfirmasi di bawah.</li>
+              </ol>
+            </div>
+          </div>
+
+          <!-- Method Detail: Transfer Bank -->
+          <div id="method-detail-bank" class="hidden space-y-3">
+            <p class="text-xs sm:text-sm text-slate-600">Transfer tepat sesuai nominal tagihan ke salah satu rekening resmi berikut:</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <!-- BCA -->
+              <div class="bg-slate-50 rounded-xl border border-slate-200 p-4 flex items-center justify-between gap-3">
+                <div>
+                  <span class="text-xs font-extrabold text-blue-700 bg-blue-100 px-2 py-0.5 rounded">BCA</span>
+                  <p class="font-mono font-bold text-navy-900 text-base mt-1.5">7310 8829 4410</p>
+                  <p class="text-xs text-slate-500">a.n. PT AktaPro Legal Nusantara</p>
+                </div>
+                <button onclick="app.copyText('731088294410', 'Nomor rekening BCA')" class="px-3 py-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-navy-900 shrink-0 transition">
+                  <i class="fa-regular fa-copy mr-1"></i>Salin
+                </button>
+              </div>
+              <!-- Mandiri -->
+              <div class="bg-slate-50 rounded-xl border border-slate-200 p-4 flex items-center justify-between gap-3">
+                <div>
+                  <span class="text-xs font-extrabold text-amber-700 bg-amber-100 px-2 py-0.5 rounded">MANDIRI</span>
+                  <p class="font-mono font-bold text-navy-900 text-base mt-1.5">1640 0091 2837 4</p>
+                  <p class="text-xs text-slate-500">a.n. PT AktaPro Legal Nusantara</p>
+                </div>
+                <button onclick="app.copyText('1640009128374', 'Nomor rekening Mandiri')" class="px-3 py-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-navy-900 shrink-0 transition">
+                  <i class="fa-regular fa-copy mr-1"></i>Salin
+                </button>
+              </div>
+              <!-- BNI -->
+              <div class="bg-slate-50 rounded-xl border border-slate-200 p-4 flex items-center justify-between gap-3">
+                <div>
+                  <span class="text-xs font-extrabold text-orange-700 bg-orange-100 px-2 py-0.5 rounded">BNI</span>
+                  <p class="font-mono font-bold text-navy-900 text-base mt-1.5">0882 1190 3341</p>
+                  <p class="text-xs text-slate-500">a.n. PT AktaPro Legal Nusantara</p>
+                </div>
+                <button onclick="app.copyText('088211903341', 'Nomor rekening BNI')" class="px-3 py-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-navy-900 shrink-0 transition">
+                  <i class="fa-regular fa-copy mr-1"></i>Salin
+                </button>
+              </div>
+              <!-- BRI -->
+              <div class="bg-slate-50 rounded-xl border border-slate-200 p-4 flex items-center justify-between gap-3">
+                <div>
+                  <span class="text-xs font-extrabold text-sky-700 bg-sky-100 px-2 py-0.5 rounded">BRI</span>
+                  <p class="font-mono font-bold text-navy-900 text-base mt-1.5">0341 0100 5592 308</p>
+                  <p class="text-xs text-slate-500">a.n. PT AktaPro Legal Nusantara</p>
+                </div>
+                <button onclick="app.copyText('034101005592308', 'Nomor rekening BRI')" class="px-3 py-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-navy-900 shrink-0 transition">
+                  <i class="fa-regular fa-copy mr-1"></i>Salin
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Method Detail: DANA -->
+          <div id="method-detail-dana" class="hidden bg-sky-50/70 rounded-2xl border border-sky-200 p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div class="space-y-2">
+              <div class="inline-flex items-center gap-2 bg-sky-500 text-white px-3 py-1 rounded-full text-xs font-extrabold">
+                <i class="fa-solid fa-wallet"></i> E-Wallet DANA
+              </div>
+              <p class="font-mono text-2xl font-extrabold text-navy-900">0812-8890-4455</p>
+              <p class="text-xs text-slate-600">Atas Nama: <strong>AktaPro Legal Nusantara</strong></p>
+              <ol class="list-decimal list-inside text-xs text-slate-600 space-y-1 pt-1">
+                <li>Buka aplikasi <strong>DANA</strong> dan pilih menu <strong>Kirim</strong>.</li>
+                <li>Masukkan nomor <strong>0812-8890-4455</strong> lalu pastikan nama penerima benar.</li>
+                <li>Kirim nominal sesuai paket lalu unggah bukti transaksi di formulir bawah.</li>
+              </ol>
+            </div>
+            <button onclick="app.copyText('081288904455', 'Nomor DANA')" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shrink-0 transition shadow-sm">
+              <i class="fa-regular fa-copy mr-1.5"></i>Salin Nomor DANA
+            </button>
+          </div>
+
+          <!-- Confirmation Form -->
+          <form id="payment-confirm-form" onsubmit="app.submitPayment(event)" class="pt-5 border-t border-slate-200 space-y-4">
+            <h4 class="font-bold text-navy-900 text-base flex items-center gap-2">
+              <i class="fa-solid fa-file-invoice-dollar text-gold-600"></i> Formulir Konfirmasi Pembayaran
+            </h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Metode Pembayaran</label>
+                <input id="pay-method-input" type="text" readonly value="QRIS" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-100 text-sm font-semibold text-navy-900" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Pengirim / Pemilik Rekening <span class="text-red-500">*</span></label>
+                <input id="pay-sender" type="text" required placeholder="Contoh: Budi Santoso, S.H." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-navy-700 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Pembayaran <span class="text-red-500">*</span></label>
+                <input id="pay-date" type="date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-navy-700 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Catatan Tambahan (Opsional)</label>
+                <input id="pay-note" type="text" placeholder="Contoh: Transfer dari BCA / Ref #1234" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-navy-700 outline-none" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Unggah Bukti Transfer / Screenshot Pembayaran <span class="text-red-500">*</span></label>
+              <div class="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+                <input id="pay-proof" type="file" accept="image/*" onchange="app.previewProof(event)" class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-navy-50 file:text-navy-900 hover:file:bg-navy-100 cursor-pointer" />
+                <img id="pay-proof-preview" src="" alt="Preview bukti" class="hidden w-20 h-20 object-cover rounded-xl border border-slate-200 shadow-sm shrink-0" />
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1">Format gambar (JPG/PNG), otomatis diperkecil agar tersimpan cepat.</p>
+            </div>
+
+            <button type="submit" id="btn-submit-payment" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-navy-900 to-navy-800 hover:from-navy-800 hover:to-navy-700 text-gold-400 font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-paper-plane"></i> Kirim Konfirmasi Pembayaran
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: RIWAYAT LANGGANAN -->
+    <section id="view-riwayat" class="hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 class="text-2xl font-extrabold text-navy-900">Riwayat Langganan &amp; Pembayaran</h1>
+          <p class="text-sm text-slate-600 mt-0.5">Pantau status verifikasi pembayaran dan masa aktif keanggotaan Anda.</p>
+        </div>
+        <button onclick="app.navigate('upgrade')" class="px-4 py-2.5 rounded-xl bg-navy-900 text-gold-400 font-semibold text-sm hover:bg-navy-800 transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-plus"></i> Perpanjang / Upgrade
+        </button>
+      </div>
+
+      <div id="riwayat-list" class="space-y-3">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- VIEW 4: PANEL ADMIN -->
+    <section id="view-admin" class="hidden space-y-6">
+      <div class="bg-navy-900 text-white rounded-2xl p-5 sm:p-6 shadow-md flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-gold-400">Administrator</span>
+          <h1 class="text-xl sm:text-2xl font-extrabold mt-0.5">Panel Kelola AktaPro</h1>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="app.switchAdminTab('payments')" id="admin-tab-payments" class="px-4 py-2 rounded-xl bg-gold-500 text-navy-950 font-bold text-xs sm:text-sm transition">
+            Verifikasi Bayar
+          </button>
+          <button onclick="app.switchAdminTab('deeds')" id="admin-tab-deeds" class="px-4 py-2 rounded-xl bg-navy-800 text-slate-200 font-semibold text-xs sm:text-sm hover:bg-navy-700 transition">
+            Kelola Draft Akta
+          </button>
+          <button onclick="app.switchAdminTab('import-docx')" id="admin-tab-import-docx" class="px-4 py-2 rounded-xl bg-navy-800 text-slate-200 font-semibold text-xs sm:text-sm hover:bg-navy-700 transition">
+            <i class="fa-solid fa-file-word mr-1"></i>Import .docx
+          </button>
+          <button onclick="app.switchAdminTab('import-bulk')" id="admin-tab-import-bulk" class="px-4 py-2 rounded-xl bg-navy-800 text-slate-200 font-semibold text-xs sm:text-sm hover:bg-navy-700 transition">
+            <i class="fa-solid fa-file-excel mr-1"></i>Import Excel/CSV
+          </button>
+          <button onclick="app.switchAdminTab('members')" id="admin-tab-members" class="px-4 py-2 rounded-xl bg-navy-800 text-slate-200 font-semibold text-xs sm:text-sm hover:bg-navy-700 transition">
+            <i class="fa-solid fa-users mr-1"></i>Manajemen User
+          </button>
+        </div>
+      </div>
+
+      <!-- Admin Tab: Payments -->
+      <div id="admin-panel-payments" class="space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-bold text-navy-900">Daftar Konfirmasi Pembayaran Masuk</h2>
+          <span id="admin-pending-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">0 Menunggu</span>
+        </div>
+        <div id="admin-payments-list" class="space-y-3">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Admin Tab: Deeds Management -->
+      <div id="admin-panel-deeds" class="hidden space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <h2 class="text-lg font-bold text-navy-900">Daftar Draft Akta</h2>
+          <button onclick="app.openDeedFormModal()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-plus"></i> Tambah Draft Akta
+          </button>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+          <table class="w-full text-sm text-left min-w-[680px]">
+            <thead class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
+              <tr>
+                <th class="px-4 py-3">Judul Akta</th>
+                <th class="px-4 py-3">Kategori</th>
+                <th class="px-4 py-3">Akses</th>
+                <th class="px-4 py-3">File B2</th>
+                <th class="px-4 py-3 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="admin-deeds-table" class="divide-y divide-slate-100">
+              <!-- Rendered by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Admin Tab: Import File Word (.docx) -->
+      <div id="admin-panel-import-docx" class="hidden space-y-5">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+          <div>
+            <h2 class="text-lg font-bold text-navy-900 flex items-center gap-2">
+              <i class="fa-solid fa-file-word text-blue-600"></i> Import File Word (.docx) Otomatis
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">Pilih atau seret satu/banyak file <strong>.docx</strong>. Teks preview akan diekstrak otomatis di browser menggunakan <code>mammoth.js</code> dan judul dibentuk otomatis dari nama file.</p>
+          </div>
+
+          <!-- Default Metadata & B2 Link -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori Default</label>
+              <select id="docx-category" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:border-navy-700 outline-none">
+                <option value="Korporasi">Korporasi</option>
+                <option value="Properti">Properti</option>
+                <option value="Perjanjian">Perjanjian</option>
+                <option value="Keluarga">Keluarga</option>
+                <option value="Umum">Umum</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Akses Default</label>
+              <select id="docx-access" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:border-navy-700 outline-none">
+                <option value="premium">Premium</option>
+                <option value="gratis">Gratis</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Link Download Backblaze B2 (Opsional)</label>
+              <input id="docx-b2-url" type="url" placeholder="https://f005.backblazeb2.com/file/..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-navy-700 outline-none" />
+            </div>
+          </div>
+
+          <!-- Drag & Drop Zone -->
+          <div id="docx-dropzone" onclick="document.getElementById('docx-file-input').click()" class="border-2 border-dashed border-slate-300 hover:border-navy-700 bg-slate-50 hover:bg-navy-50/40 rounded-2xl p-8 text-center cursor-pointer transition">
+            <input id="docx-file-input" type="file" multiple accept=".docx,.doc" class="hidden" onchange="app.handleDocxFiles(event.target.files)" />
+            <div class="w-12 h-12 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center mx-auto text-xl mb-3">
+              <i class="fa-solid fa-cloud-arrow-up"></i>
+            </div>
+            <p class="text-sm font-bold text-navy-900">Klik untuk pilih file .docx atau seret ke sini</p>
+            <p class="text-xs text-slate-500 mt-1">Mendukung upload banyak file sekaligus. Format lama <strong>.doc</strong> harus dikonversi ke <strong>.docx</strong> terlebih dahulu.</p>
+          </div>
+
+          <!-- Warning box for .doc files -->
+          <div id="docx-warning" class="hidden rounded-xl bg-amber-50 border border-amber-200 p-3.5 text-xs text-amber-800 flex items-start gap-2.5">
+            <i class="fa-solid fa-triangle-exclamation text-amber-600 mt-0.5"></i>
+            <span id="docx-warning-text"></span>
+          </div>
+
+          <!-- Preview Queue -->
+          <div id="docx-queue-wrap" class="hidden space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-navy-900" id="docx-queue-count">0 file siap disimpan</h3>
+              <button onclick="app.clearDocxQueue()" class="text-xs font-semibold text-red-600 hover:underline">Bersihkan Antrean</button>
+            </div>
+            <div id="docx-queue-list" class="space-y-3 max-h-96 overflow-y-auto pr-1"></div>
+            <div class="flex justify-end pt-2">
+              <button onclick="app.saveDocxQueue()" class="px-5 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 font-bold text-sm shadow transition flex items-center gap-2">
+                <i class="fa-solid fa-floppy-disk"></i> Simpan Semua ke Katalog
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Admin Tab: Import Massal Excel/CSV -->
+      <div id="admin-panel-import-bulk" class="hidden space-y-5">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-navy-900 flex items-center gap-2">
+                <i class="fa-solid fa-file-excel text-emerald-600"></i> Import Massal Excel / CSV
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-600 mt-1">Cocok untuk memasukkan ratusan draft akta sekaligus lengkap dengan tautan <strong>Backblaze B2</strong>.</p>
+            </div>
+            <div class="flex gap-2 shrink-0">
+              <button onclick="app.downloadTemplate('csv')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 font-semibold text-xs transition flex items-center gap-1.5">
+                <i class="fa-solid fa-file-csv text-emerald-600"></i> Template CSV
+              </button>
+              <button onclick="app.downloadTemplate('xlsx')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs transition flex items-center gap-1.5">
+                <i class="fa-solid fa-download"></i> Template Excel
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 text-xs text-slate-600">
+            <strong>Kolom yang didukung:</strong> <code>judul</code>, <code>kategori</code>, <code>akses</code> (<code>gratis</code>/<code>premium</code>), <code>link_backblaze</code>, <code>ringkasan</code>, <code>isi_preview</code>.
+          </div>
+
+          <div class="border-2 border-dashed border-slate-300 hover:border-emerald-600 bg-slate-50 rounded-2xl p-7 text-center cursor-pointer transition" onclick="document.getElementById('bulk-file-input').click()">
+            <input id="bulk-file-input" type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="app.handleBulkFile(event)" />
+            <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto text-xl mb-3">
+              <i class="fa-solid fa-table"></i>
+            </div>
+            <p class="text-sm font-bold text-navy-900">Klik untuk unggah file Excel (.xlsx) atau CSV (.csv)</p>
+            <p class="text-xs text-slate-500 mt-1">Data akan dipratinjau sebelum ditambahkan ke katalog.</p>
+          </div>
+
+          <div id="bulk-preview-wrap" class="hidden space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <h3 id="bulk-preview-count" class="text-sm font-bold text-navy-900">0 baris siap diimport</h3>
+              <button onclick="app.confirmBulkImport()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-check-double"></i> Import Sekarang
+              </button>
+            </div>
+            <div class="overflow-x-auto border border-slate-200 rounded-xl">
+              <table class="w-full text-xs text-left min-w-[560px]">
+                <thead class="bg-slate-50 text-slate-600 uppercase border-b border-slate-200">
+                  <tr>
+                    <th class="px-3 py-2">Judul</th>
+                    <th class="px-3 py-2">Kategori</th>
+                    <th class="px-3 py-2">Akses</th>
+                    <th class="px-3 py-2">Link B2</th>
+                  </tr>
+                </thead>
+                <tbody id="bulk-preview-table" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Admin Tab: Manajemen User -->
+      <div id="admin-panel-members" class="hidden space-y-4">
+        <!-- Ringkasan Statistik Member -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-xl bg-navy-100 text-navy-900 flex items-center justify-center text-lg">
+              <i class="fa-solid fa-users"></i>
+            </div>
+            <div>
+              <p class="text-xs text-slate-500 font-medium">Total Member</p>
+              <p id="stat-members-total" class="text-xl font-extrabold text-navy-900">0</p>
+            </div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-xl bg-gold-100 text-gold-700 flex items-center justify-center text-lg">
+              <i class="fa-solid fa-crown"></i>
+            </div>
+            <div>
+              <p class="text-xs text-slate-500 font-medium">Member Premium</p>
+              <p id="stat-members-premium" class="text-xl font-extrabold text-gold-700">0</p>
+            </div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg">
+              <i class="fa-solid fa-user"></i>
+            </div>
+            <div>
+              <p class="text-xs text-slate-500 font-medium">Member Gratis</p>
+              <p id="stat-members-gratis" class="text-xl font-extrabold text-emerald-700">0</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Toolbar Search, Filter & Tambah User -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex flex-1 flex-col sm:flex-row gap-2">
+            <div class="relative flex-1">
+              <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+              <input id="member-search-input" type="text" oninput="app.renderAdminMembers()" placeholder="Cari nama atau email member..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:border-navy-700 outline-none" />
+            </div>
+            <select id="member-filter-tier" onchange="app.renderAdminMembers()" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm text-slate-700 outline-none">
+              <option value="Semua">Semua Paket</option>
+              <option value="premium">Premium</option>
+              <option value="gratis">Gratis</option>
+            </select>
+          </div>
+          <button onclick="app.openMemberFormModal()" class="px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-1.5 shrink-0">
+            <i class="fa-solid fa-user-plus"></i> Tambah User
+          </button>
+        </div>
+
+        <!-- Tabel Daftar Member -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+          <table class="w-full text-sm text-left min-w-[700px]">
+            <thead class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
+              <tr>
+                <th class="px-4 py-3">Nama &amp; Email</th>
+                <th class="px-4 py-3">Paket</th>
+                <th class="px-4 py-3">Masa Aktif</th>
+                <th class="px-4 py-3 text-right">Aksi Cepat</th>
+              </tr>
+            </thead>
+            <tbody id="admin-members-table" class="divide-y divide-slate-100">
+              <!-- Rendered by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 shadow-[0_-4px_12px_rgba(0,0,0,0.05)] z-40">
+    <div class="grid grid-cols-4 h-16">
+      <button onclick="app.navigate('katalog')" data-bnav="katalog" class="bnav-btn flex flex-col items-center justify-center gap-1 text-navy-900 font-semibold text-[11px]">
+        <i class="fa-solid fa-folder-open text-base"></i>
+        <span>Katalog</span>
+      </button>
+      <button onclick="app.navigate('upgrade')" data-bnav="upgrade" class="bnav-btn flex flex-col items-center justify-center gap-1 text-slate-500 font-medium text-[11px]">
+        <i class="fa-solid fa-crown text-base"></i>
+        <span>Upgrade</span>
+      </button>
+      <button onclick="app.navigate('riwayat')" data-bnav="riwayat" class="bnav-btn flex flex-col items-center justify-center gap-1 text-slate-500 font-medium text-[11px]">
+        <i class="fa-solid fa-clock-rotate-left text-base"></i>
+        <span>Riwayat</span>
+      </button>
+      <button id="bnav-admin" onclick="app.navigate('admin')" data-bnav="admin" class="hidden bnav-btn flex flex-col items-center justify-center gap-1 text-slate-500 font-medium text-[11px]">
+        <i class="fa-solid fa-shield-halved text-base"></i>
+        <span>Admin</span>
+      </button>
+      <button id="bnav-account" onclick="app.openAuthModal('account')" class="bnav-btn flex flex-col items-center justify-center gap-1 text-slate-500 font-medium text-[11px]">
+        <i class="fa-solid fa-user text-base"></i>
+        <span>Akun</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MODAL: DEED VIEWER -->
+  <div id="modal-deed" class="hidden fixed inset-0 z-50 bg-navy-950/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="bg-navy-900 text-white px-5 py-4 flex items-start justify-between gap-3">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-1">
+            <span id="modal-deed-category" class="text-[11px] font-semibold px-2 py-0.5 rounded bg-navy-800 text-slate-200">Korporasi</span>
+            <span id="modal-deed-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500 text-white">GRATIS</span>
+          </div>
+          <h3 id="modal-deed-title" class="text-base sm:text-lg font-bold leading-snug">Judul Akta</h3>
+        </div>
+        <button onclick="app.closeModal('modal-deed')" class="p-2 rounded-lg text-slate-300 hover:text-white hover:bg-navy-800 transition">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-5 sm:p-6 bg-slate-50 relative" id="modal-deed-body-wrap">
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 sm:p-8" id="print-area">
+          <div class="border-b border-slate-200 pb-4 mb-5">
+            <p class="text-[11px] font-bold uppercase tracking-widest text-gold-700">Draft Referensi — AktaPro</p>
+            <h2 id="print-deed-title" class="text-xl font-bold text-navy-900 mt-1">Judul Akta</h2>
+          </div>
+          <pre id="modal-deed-content" class="whitespace-pre-wrap font-serif text-sm sm:text-[15px] leading-relaxed text-slate-800"></pre>
+        </div>
+
+        <!-- Lock Overlay for Free Member viewing Premium Deed -->
+        <div id="modal-deed-lock" class="hidden absolute inset-0 bg-gradient-to-t from-slate-50 via-slate-50/90 to-slate-50/40 flex items-center justify-center p-6">
+          <div class="bg-white rounded-2xl border-2 border-gold-400 shadow-xl p-6 sm:p-8 max-w-md text-center space-y-4">
+            <div class="w-14 h-14 rounded-2xl bg-gold-100 text-gold-600 flex items-center justify-center mx-auto text-2xl">
+              <i class="fa-solid fa-lock"></i>
+            </div>
+            <h4 class="text-lg font-extrabold text-navy-900">Konten Khusus Member Premium</h4>
+            <p class="text-sm text-slate-600 leading-relaxed">Draft akta lengkap ini terkunci untuk akun <strong>Member Gratis</strong>. Upgrade ke Premium untuk membuka isi lengkap, menyalin teks, dan mengunduh/mencetak seluruh akta.</p>
+            <div class="flex flex-col gap-2 pt-2">
+              <button onclick="app.closeModal('modal-deed'); app.navigate('upgrade')" class="w-full py-3 rounded-xl bg-gradient-to-r from-navy-900 to-navy-800 text-gold-400 font-bold text-sm hover:opacity-95 shadow-md transition">
+                <i class="fa-solid fa-crown mr-1.5"></i>Upgrade ke Premium untuk Membuka
+              </button>
+              <button onclick="app.closeModal('modal-deed')" class="w-full py-2.5 rounded-xl bg-slate-100 text-slate-600 font-semibold text-xs hover:bg-slate-200 transition">
+                Kembali ke Katalog
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="modal-deed-footer" class="bg-white border-t border-slate-200 px-5 py-3.5 flex flex-wrap items-center justify-end gap-2">
+        <a id="modal-deed-b2-btn" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
+          <i class="fa-solid fa-cloud-arrow-down"></i> Download File (.docx) via Backblaze B2
+        </a>
+        <button onclick="app.downloadDeedWord()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
+          <i class="fa-solid fa-file-word"></i> Unduh Word (.doc)
+        </button>
+        <button onclick="app.copyDeedContent()" class="px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+          <i class="fa-regular fa-copy"></i> Salin Teks
+        </button>
+        <button onclick="app.printDeed()" class="px-4 py-2 rounded-xl bg-gold-500 hover:bg-gold-600 text-navy-950 text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
+          <i class="fa-solid fa-print"></i> Cetak / Unduh PDF
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: AUTH (LOGIN / REGISTER / DEMO / ACCOUNT) -->
+  <div id="modal-auth" class="hidden fixed inset-0 z-50 bg-navy-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="bg-navy-900 text-white px-5 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-scale-balanced text-gold-400"></i>
+          <h3 id="auth-modal-title" class="font-bold text-base">Masuk ke AktaPro</h3>
+        </div>
+        <button onclick="app.closeModal('modal-auth')" class="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-navy-800">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-5">
+        <!-- Quick Demo Switcher -->
+        <div class="bg-navy-50 rounded-xl border border-navy-100 p-3.5">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-navy-800 mb-2">
+            <i class="fa-solid fa-bolt text-gold-600 mr-1"></i> Mode Demo Cepat (Sekali Klik)
+          </p>
+          <div class="grid grid-cols-3 gap-2">
+            <button onclick="app.loginDemo('gratis')" class="py-2 px-1 rounded-lg bg-white border border-emerald-300 hover:bg-emerald-50 text-emerald-700 font-bold text-[11px] transition shadow-sm">
+              Member Gratis
+            </button>
+            <button onclick="app.loginDemo('premium')" class="py-2 px-1 rounded-lg bg-white border border-gold-400 hover:bg-gold-50 text-gold-700 font-bold text-[11px] transition shadow-sm">
+              Member Premium
+            </button>
+            <button onclick="app.loginDemo('admin')" class="py-2 px-1 rounded-lg bg-white border border-navy-700 hover:bg-navy-100 text-navy-900 font-bold text-[11px] transition shadow-sm">
+              Admin
+            </button>
+          </div>
+        </div>
+
+        <!-- Tabs: Login / Register -->
+        <div id="auth-forms-container" class="space-y-4">
+          <div class="flex border-b border-slate-200">
+            <button onclick="app.switchAuthTab('login')" id="tab-auth-login" class="flex-1 pb-2.5 text-sm font-bold text-navy-900 border-b-2 border-navy-900">Masuk</button>
+            <button onclick="app.switchAuthTab('register')" id="tab-auth-register" class="flex-1 pb-2.5 text-sm font-semibold text-slate-400 border-b-2 border-transparent">Daftar Baru</button>
+          </div>
+
+          <form id="form-login" onsubmit="app.handleLogin(event)" class="space-y-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Email</label>
+              <input id="login-email" type="email" required placeholder="nama@email.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-navy-700 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Kata Sandi</label>
+              <input id="login-password" type="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-navy-700 outline-none" />
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-sm transition">Masuk</button>
+          </form>
+
+          <form id="form-register" onsubmit="app.handleRegister(event)" class="hidden space-y-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap</label>
+              <input id="reg-name" type="text" required placeholder="Contoh: Rina Wijaya, S.H., M.Kn." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-navy-700 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Email</label>
+              <input id="reg-email" type="email" required placeholder="nama@email.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-navy-700 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Kata Sandi</label>
+              <input id="reg-password" type="password" required minlength="6" placeholder="Minimal 6 karakter" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-navy-700 outline-none" />
+            </div>
+            <p class="text-[11px] text-slate-500">Akun baru otomatis terdaftar sebagai <strong>Member Gratis</strong>.</p>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-gold-500 hover:bg-gold-600 text-navy-950 font-bold text-sm transition">Daftar Akun Gratis</button>
+          </form>
+        </div>
+
+        <!-- Account Summary when logged in -->
+        <div id="auth-account-summary" class="hidden space-y-3">
+          <div class="bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-1.5">
+            <p class="text-xs text-slate-500">Masuk sebagai:</p>
+            <p id="acc-name" class="font-bold text-navy-900 text-base">-</p>
+            <p id="acc-email" class="text-xs text-slate-600">-</p>
+            <div class="pt-2 flex items-center gap-2">
+              <span id="acc-tier-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Member Gratis</span>
+              <span id="acc-expiry" class="text-[11px] text-slate-500"></span>
+            </div>
+          </div>
+          <button onclick="app.logout()" class="w-full py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 font-bold text-sm border border-red-200 transition">
+            <i class="fa-solid fa-right-from-bracket mr-1.5"></i>Keluar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ADMIN ADD/EDIT DEED -->
+  <div id="modal-deed-form" class="hidden fixed inset-0 z-50 bg-navy-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="bg-navy-900 text-white px-5 py-4 flex items-center justify-between">
+        <h3 id="deed-form-title" class="font-bold text-base">Tambah Draft Akta</h3>
+        <button onclick="app.closeModal('modal-deed-form')" class="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-navy-800">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form onsubmit="app.saveDeed(event)" class="p-5 overflow-y-auto space-y-4">
+        <input type="hidden" id="df-id" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Judul Akta</label>
+          <input id="df-title" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-navy-700 outline-none" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori</label>
+            <select id="df-category" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:border-navy-700 outline-none">
+              <option value="Korporasi">Korporasi</option>
+              <option value="Properti">Properti</option>
+              <option value="Perjanjian">Perjanjian</option>
+              <option value="Keluarga">Keluarga</option>
+              <option value="Umum">Umum</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Tipe Akses</label>
+            <select id="df-access" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:border-navy-700 outline-none">
+              <option value="gratis">Gratis</option>
+              <option value="premium">Premium</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Ringkasan Singkat</label>
+          <input id="df-summary" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-navy-700 outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Link Download Backblaze B2 (URL .docx/.pdf — Opsional)</label>
+          <input id="df-b2-url" type="url" placeholder="https://f005.backblazeb2.com/file/nama-bucket/nama-file.docx" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-navy-700 outline-none" />
+          <p class="text-[11px] text-slate-500 mt-1">Buka bucket Backblaze B2 &rarr; klik file &rarr; salin <strong>Friendly URL</strong> lalu tempel di sini.</p>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Isi Lengkap Draft Akta</label>
+          <textarea id="df-content" rows="8" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-serif focus:border-navy-700 outline-none"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="app.closeModal('modal-deed-form')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-600 text-sm font-semibold">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-navy-900 text-gold-400 text-sm font-bold hover:bg-navy-800">Simpan Draft</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADMIN PASSWORD -->
+  <div id="modal-admin-password" class="hidden fixed inset-0 z-[60] bg-navy-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden">
+      <div class="bg-navy-900 text-white px-5 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-shield-halved text-gold-400"></i>
+          <h3 class="font-bold text-base">Verifikasi Password Admin</h3>
+        </div>
+        <button onclick="app.closeModal('modal-admin-password')" class="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-navy-800">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form onsubmit="app.verifyAdminPassword(event)" class="p-5 space-y-4">
+        <p class="text-xs text-slate-600 leading-relaxed">Masukkan password Administrator untuk membuka <strong>Panel Kelola AktaPro</strong>.</p>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Password Admin</label>
+          <input id="admin-password-input" type="password" required placeholder="Masukkan password..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-navy-700 outline-none" />
+          <p class="text-[11px] text-slate-400 mt-1.5">Password default percobaan: <code class="bg-slate-100 px-1.5 py-0.5 rounded font-bold text-navy-800">admin123</code></p>
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="app.closeModal('modal-admin-password')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-600 text-xs font-semibold">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 text-xs font-bold">Masuk Admin</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADMIN ADD/EDIT MEMBER -->
+  <div id="modal-member-form" class="hidden fixed inset-0 z-50 bg-navy-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="bg-navy-900 text-white px-5 py-4 flex items-center justify-between">
+        <h3 class="font-bold text-base">Tambah User Baru</h3>
+        <button onclick="app.closeModal('modal-member-form')" class="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-navy-800">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form onsubmit="app.saveMember(event)" class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap</label>
+          <input id="mf-name" type="text" required placeholder="Contoh: Hendra Wijaya, S.H." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-navy-700 outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Email</label>
+          <input id="mf-email" type="email" required placeholder="hendra@email.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-navy-700 outline-none" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Paket Member</label>
+            <select id="mf-tier" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:border-navy-700 outline-none">
+              <option value="gratis">Gratis</option>
+              <option value="premium">Premium</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Durasi (Jika Premium)</label>
+            <select id="mf-days" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:border-navy-700 outline-none">
+              <option value="30">30 Hari</option>
+              <option value="365">365 Hari</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="app.closeModal('modal-member-form')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-600 text-xs font-semibold">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-navy-900 text-gold-400 text-xs font-bold hover:bg-navy-800">Simpan User</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Firebase + App Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, doc, setDoc, getDocs, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'aktapro-portal';
+    let db = null;
+    let auth = null;
+    let fbUser = null;
+
+    // Seed Data: 12 Realistic Indonesian Notary Deed Drafts
+    const SEED_DEEDS = [
+      {
+        id: 'deed-01',
+        title: 'Surat Kuasa Khusus',
+        category: 'Umum',
+        access: 'gratis',
+        summary: 'Draft surat kuasa khusus untuk perwakilan pengurusan administrasi, perizinan, atau penandatanganan dokumen.',
+        content: `SURAT KUASA KHUSUS
+
+Yang bertanda tangan di bawah ini:
+Nama      : [NAMA PEMBERI KUASA]
+NIK       : [NOMOR KTP]
+Alamat    : [ALAMAT LENGKAP]
+Selanjutnya disebut "PEMBERI KUASA".
+
+Dengan ini memberikan kuasa penuh dengan hak substitusi kepada:
+Nama      : [NAMA PENERIMA KUASA]
+NIK       : [NOMOR KTP]
+Alamat    : [ALAMAT LENGKAP]
+Selanjutnya disebut "PENERIMA KUASA".
+
+KHUSUS:
+Untuk bertindak mewakili dan atas nama PEMBERI KUASA dalam hal mengurus [URAIAN URUSAN SECARA SPESIFIK], termasuk menghadap instansi pemerintah/swasta terkait, menyerahkan dan menerima dokumen, serta menandatangani surat-surat yang diperlukan.
+
+Surat kuasa ini berlaku sejak tanggal ditandatangani hingga selesainya urusan tersebut di atas.
+
+[KOTA], [TANGGAL]
+
+Pemberi Kuasa,                          Penerima Kuasa,
+
+(Materai Rp 10.000)
+
+[NAMA PEMBERI KUASA]                    [NAMA PENERIMA KUASA]`
+      },
+      {
+        id: 'deed-02',
+        title: 'Akta Perjanjian Sewa Menyewa Sederhana',
+        category: 'Perjanjian',
+        access: 'gratis',
+        summary: 'Template sewa menyewa rumah atau ruko sederhana lengkap dengan klausul jangka waktu, harga sewa, dan perawatan.',
+        content: `PERJANJIAN SEWA MENYEWA
+
+Pada hari ini, [HARI], tanggal [TANGGAL], telah dibuat dan disepakati perjanjian sewa menyewa antara:
+1. [NAMA PEMILIK], beralamat di [ALAMAT], selanjutnya disebut PIHAK PERTAMA (Yang Menyewakan).
+2. [NAMA PENYEWA], beralamat di [ALAMAT], selanjutnya disebut PIHAK KEDUA (Penyewa).
+
+Pasal 1 - Objek Sewa
+PIHAK PERTAMA menyewakan kepada PIHAK KEDUA berupa 1 (satu) unit bangunan yang terletak di [ALAMAT OBJEK SEWA].
+
+Pasal 2 - Jangka Waktu & Harga Sewa
+Sewa menyewa berlangsung selama [DURASI] terhitung sejak [TANGGAL MULAI] sampai dengan [TANGGAL BERAKHIR], dengan harga sewa sebesar Rp [NOMINAL] yang dibayarkan secara lunas di muka.
+
+Pasal 3 - Kewajiban Pemeliharaan
+PIHAK KEDUA wajib memelihara objek sewa dengan baik dan menanggung biaya listrik, air, serta iuran lingkungan selama masa sewa.
+
+Pasal 4 - Penyelesaian Sengketa
+Segala perselisihan diselesaikan secara musyawarah untuk mufakat. Apabila tidak tercapai, diselesaikan melalui Pengadilan Negeri [KOTA].
+
+PIHAK PERTAMA,                          PIHAK KEDUA,
+
+[NAMA PEMILIK]                          [NAMA PENYEWA]`
+      },
+      {
+        id: 'deed-03',
+        title: 'Akta Pengakuan Hutang Dasar',
+        category: 'Perjanjian',
+        access: 'gratis',
+        summary: 'Surat pengakuan hutang perorangan dengan rincian pokok pinjaman, jadwal pelunasan, dan jaminan itikad baik.',
+        content: `SURAT PENGAKUAN HUTANG
+
+Yang bertanda tangan di bawah ini:
+Nama      : [NAMA DEBITUR]
+NIK       : [NOMOR KTP]
+Alamat    : [ALAMAT LENGKAP]
+Selanjutnya disebut DEBITUR.
+
+Dengan ini menyatakan dengan sebenarnya bahwa DEBITUR mempunyai hutang uang tunai sebesar Rp [NOMINAL] ([TERBILANG]) kepada:
+Nama      : [NAMA KREDITUR]
+NIK       : [NOMOR KTP]
+Alamat    : [ALAMAT LENGKAP]
+Selanjutnya disebut KREDITUR.
+
+Ketentuan Pelunasan:
+1. DEBITUR berjanji akan melunasi hutang tersebut paling lambat pada tanggal [TANGGAL JATUH TEMPO].
+2. Pembayaran dilakukan secara transfer ke rekening KREDITUR atau tunai dengan tanda terima sah.
+3. Surat ini dibuat tanpa paksaan dari pihak mana pun untuk dipergunakan sebagaimana mestinya.
+
+[KOTA], [TANGGAL]
+
+DEBITUR,                                KREDITUR,
+
+(Materai Rp 10.000)
+
+[NAMA DEBITUR]                          [NAMA KREDITUR]`
+      },
+      {
+        id: 'deed-04',
+        title: 'Surat Pernyataan Jual Beli Kendaraan',
+        category: 'Umum',
+        access: 'gratis',
+        summary: 'Format jual beli mobil atau motor bekas dengan pencatatan nomor polisi, rangka, mesin, dan penyerahan BPKB/STNK.',
+        content: `SURAT PERNYATAAN JUAL BELI KENDARAAN BERMOTOR
+
+Pada hari ini [HARI], tanggal [TANGGAL], kami yang bertanda tangan di bawah ini:
+PIHAK PERTAMA (Penjual) : [NAMA PENJUAL], NIK [NIK], Alamat [ALAMAT]
+PIHAK KEDUA (Pembeli)   : [NAMA PEMBELI], NIK [NIK], Alamat [ALAMAT]
+
+Dengan ini menyatakan bahwa PIHAK PERTAMA telah menjual 1 (satu) unit kendaraan bermotor kepada PIHAK KEDUA dengan rincian:
+- Merk / Tipe      : [MERK/TIPE]
+- Tahun Pembuatan  : [TAHUN]
+- Nomor Polisi     : [PLAT NOMOR]
+- Nomor Rangka     : [NO RANGKA]
+- Nomor Mesin      : [NO MESIN]
+- Harga Jual       : Rp [HARGA]
+
+Kendaraan berikut BPKB dan STNK asli telah diserahkan dalam kondisi baik kepada PIHAK KEDUA. Sejak saat penandatanganan ini, segala tanggung jawab dan pajak kendaraan beralih kepada PIHAK KEDUA.
+
+PIHAK PERTAMA,                          PIHAK KEDUA,
+
+[NAMA PENJUAL]                          [NAMA PEMBELI]`
+      },
+      {
+        id: 'deed-05',
+        title: 'Akta Pendirian PT Lengkap',
+        category: 'Korporasi',
+        access: 'premium',
+        summary: 'Draft akta pendirian Perseroan Terbatas sesuai UU PT & UU Cipta Kerja lengkap dengan maksud tujuan KBLI, modal, dan susunan pengurus.',
+        content: `AKTA PENDIRIAN PERSEROAN TERBATAS
+PT [NAMA PERSEROAN]
+Nomor: [NOMOR AKTA]
+
+Pada hari ini, [HARI], tanggal [TANGGAL], pukul [WAKTU] WIB.
+Menghadap kepada saya, [NAMA NOTARIS], S.H., M.Kn., Notaris di [KOTA]:
+1. Tuan/Nyonya [PENDIRI 1], Warga Negara Indonesia...
+2. Tuan/Nyonya [PENDIRI 2], Warga Negara Indonesia...
+
+Para penghadap sepakat mendirikan suatu Perseroan Terbatas dengan Anggaran Dasar sebagai berikut:
+
+Pasal 1 - Nama dan Tempat Kedudukan
+Perseroan ini bernama PT [NAMA PERSEROAN] berkedudukan di [KOTA/KABUPATEN].
+
+Pasal 2 - Jangka Waktu Berdirinya Perseroan
+Perseroan ini didirikan untuk jangka waktu tidak terbatas.
+
+Pasal 3 - Maksud dan Tujuan serta Kegiatan Usaha
+Maksud dan tujuan Perseroan ialah berusaha di bidang [KBLI UTAMA].
+
+Pasal 4 - Modal
+Modal dasar Perseroan berjumlah Rp [MODAL DASAR], terbagi atas [JUMLAH] saham dengan nilai nominal Rp [NOMINAL PER SAHAM]. Dari modal dasar tersebut telah ditempatkan dan disetor penuh sebesar [PERSENTASE]% oleh para pendiri.
+
+Pasal 5 - Direksi dan Dewan Komisaris
+Pengurusan Perseroan dilakukan oleh Direksi di bawah pengawasan Dewan Komisaris dengan masa jabatan 5 (lima) tahun.
+
+DEMIKIANLAH AKTA INI dibuat sebagai minuta dan ditandatangani di hadapan Notaris dan saksi-saksi.`
+      },
+      {
+        id: 'deed-06',
+        title: 'Akta Perubahan Anggaran Dasar PT',
+        category: 'Korporasi',
+        access: 'premium',
+        summary: 'Draft Pernyataan Keputusan Rapat Umum Pemegang Saham (RUPS) untuk perubahan nama, domisili, modal, atau susunan direksi.',
+        content: `AKTA PERNYATAAN KEPUTUSAN RUPS
+PT [NAMA PERSEROAN]
+Nomor: [NOMOR AKTA]
+
+Pada hari ini, [HARI], tanggal [TANGGAL], menghadap kepada saya, [NAMA NOTARIS], S.H., M.Kn., Notaris di [KOTA]:
+Tuan/Nyonya [NAMA KUASA RUPS], bertindak berdasarkan kuasa dari Rapat Umum Pemegang Saham Luar Biasa (RUPSLB) PT [NAMA PERSEROAN].
+
+Penghadap menerangkan bahwa rapat telah dihadiri/diwakili oleh [PERSENTASE]% pemegang saham dengan hak suara yang sah dan menyetujui:
+1. Perubahan Pasal [NOMOR PASAL] Anggaran Dasar mengenai [MATERI PERUBAHAN: MODAL / KBLI / DOMISILI].
+2. Pengangkatan/pemberhentian susunan Direksi dan Dewan Komisaris terhitung sejak tanggal akta ini.
+3. Pemberian kuasa kepada Direksi untuk mengajukan permohonan persetujuan/pemberitahuan kepada Menteri Hukum dan HAM RI melalui sistem SABH.
+
+DEMIKIANLAH AKTA INI dibuat dan diselesaikan pada waktu dan tempat tersebut di atas.`
+      },
+      {
+        id: 'deed-07',
+        title: 'Akta Jual Beli (AJB) Tanah & Bangunan',
+        category: 'Properti',
+        access: 'premium',
+        summary: 'Draft standar AJB PPAT untuk peralihan hak atas tanah dan bangunan bersertifikat SHM/SHGB lengkap dengan jaminan bebas sengketa.',
+        content: `AKTA JUAL BELI
+Nomor: [NOMOR AJB]
+
+Pada hari ini, [HARI], tanggal [TANGGAL], hadir di hadapan saya, [NAMA PPAT], S.H., M.Kn., Pejabat Pembuat Akta Tanah (PPAT) di [KOTA]:
+I. PIHAK PERTAMA (Penjual): [NAMA PENJUAL], berikut persetujuan suami/istri [NAMA PASANGAN].
+II. PIHAK KEDUA (Pembeli): [NAMA PEMBELI].
+
+Para penghadap menerangkan bahwa PIHAK PERTAMA menjual kepada PIHAK KEDUA sebidang tanah beserta bangunan di atasnya:
+- Jenis & No. Hak : Sertifikat Hak Milik (SHM) No. [NOMOR SHM]
+- Luas Tanah      : [LUAS] m²
+- Letak Objek     : Kelurahan [KELURAHAN], Kecamatan [KECAMATAN], [KOTA]
+- Harga Jual Beli : Rp [HARGA] (telah dibayar lunas sebelum penandatanganan akta ini).
+
+Pasal 1 - Jaminan
+PIHAK PERTAMA menjamin bahwa objek jual beli bebas dari sengketa, sita jaminan, atau hak tanggungan pihak ketiga.
+
+Pasal 2 - Balik Nama
+Segala biaya pajak (BPHTB & PPh) serta pengurusan balik nama sertifikat di Kantor Pertanahan ditanggung sesuai ketentuan peraturan perundang-undangan.`
+      },
+      {
+        id: 'deed-08',
+        title: 'Akta Hibah Properti',
+        category: 'Properti',
+        access: 'premium',
+        summary: 'Draft akta hibah tanah dan bangunan dari orang tua kepada anak atau kerabat lengkap dengan pernyataan persetujuan keluarga.',
+        content: `AKTA HIBAH
+Nomor: [NOMOR AKTA]
+
+Pada hari ini, [HARI], tanggal [TANGGAL], hadir di hadapan saya, [NAMA PPAT], S.H., M.Kn., PPAT di [KOTA]:
+I. PEMBERI HIBAH: [NAMA PEMBERI HIBAH]
+II. PENERIMA HIBAH: [NAMA PENERIMA HIBAH]
+
+Dengan ini PEMBERI HIBAH menghibahkan tanpa imbalan apa pun kepada PENERIMA HIBAH atas sebidang tanah dan bangunan:
+- Sertifikat Hak Milik Nomor: [NOMOR SHM]
+- Luas Tanah: [LUAS] m²
+- Terletak di: [ALAMAT LENGKAP]
+
+PENERIMA HIBAH menyatakan menerima hibah tersebut dengan segala hak dan kewajiban yang melekat padanya, serta memahami ketentuan pajak BPHTB Hibah yang berlaku.
+
+DEMIKIANLAH AKTA HIBAH INI ditandatangani di hadapan PPAT dan dua orang saksi.`
+      },
+      {
+        id: 'deed-09',
+        title: 'Akta Perjanjian Kerja Sama (JV/MoU)',
+        category: 'Korporasi',
+        access: 'premium',
+        summary: 'Draft Joint Venture / Kerja Sama Operasional antar badan usaha mencakup kontribusi modal, bagi hasil, kerahasiaan, dan penyelesaian sengketa.',
+        content: `AKTA PERJANJIAN KERJA SAMA USAHA (JOINT VENTURE)
+Nomor: [NOMOR AKTA]
+
+Dibuat pada hari ini, [HARI], tanggal [TANGGAL], antara:
+1. PT [PERUSAHAAN A], diwakili oleh [DIREKTUR A] (PIHAK PERTAMA)
+2. PT [PERUSAHAAN B], diwakili oleh [DIREKTUR B] (PIHAK KEDUA)
+
+Pasal 1 - Ruang Lingkup Kerja Sama
+Para Pihak sepakat menyelenggarakan kerja sama usaha patungan untuk proyek [NAMA PROYEK].
+
+Pasal 2 - Kontribusi & Porsi Bagi Hasil
+PIHAK PERTAMA berkontribusi sebesar [PERSEN A]% dan PIHAK KEDUA sebesar [PERSEN B]%. Pembagian keuntungan bersih dilakukan setiap [PERIODE].
+
+Pasal 3 - Kerahasiaan (NDA)
+Para Pihak wajib menjaga kerahasiaan data komersial, teknis, dan keuangan selama perjanjian berlangsung dan 3 (tiga) tahun setelah berakhir.
+
+Pasal 4 - Penyelesaian Sengketa
+Sengketa diselesaikan melalui musyawarah, dan apabila gagal akan diselesaikan melalui Badan Arbitrase Nasional Indonesia (BANI).`
+      },
+      {
+        id: 'deed-10',
+        title: 'Akta Perjanjian Kawin',
+        category: 'Keluarga',
+        access: 'premium',
+        summary: 'Draft perjanjian pisah harta (prenuptial / postnuptial agreement) yang sah menurut UU Perkawinan & Putusan MK No. 69/PUU-XIII/2015.',
+        content: `AKTA PERJANJIAN KAWIN
+Nomor: [NOMOR AKTA]
+
+Pada hari ini, [HARI], tanggal [TANGGAL], menghadap kepada saya, [NAMA NOTARIS], S.H., M.Kn., Notaris di [KOTA]:
+1. [NAMA CALON/SUAMI], NIK [NIK]
+2. [NAMA CALON/ISTRI], NIK [NIK]
+
+Para penghadap menerangkan bahwa mereka sepakat membuat Perjanjian Kawin mengenai pemisahan harta kekayaan dengan ketentuan:
+
+Pasal 1 - Pemisahan Harta
+Antara suami dan istri tidak terdapat persatuan harta kekayaan. Segala harta bawaan maupun harta yang diperoleh selama perkawinan tetap menjadi milik masing-masing pihak yang memperolehnya.
+
+Pasal 2 - Tanggung Jawab Hutang
+Hutang yang dibuat oleh masing-masing pihak hanya menjadi beban dan tanggung jawab pribadi pihak yang membuatnya.
+
+Pasal 3 - Pencatatan
+Perjanjian ini wajib didaftarkan pada Kantor Catatan Sipil / Kantor Urusan Agama agar berlaku mengikat terhadap pihak ketiga.`
+      },
+      {
+        id: 'deed-11',
+        title: 'Akta Wasiat',
+        category: 'Keluarga',
+        access: 'premium',
+        summary: 'Draft akta wasiat umum (openbaar testament) di hadapan Notaris sesuai KUHPerdata dengan memperhatikan ketentuan legitieme portie.',
+        content: `AKTA WASIAT (TESTAMENT)
+Nomor: [NOMOR AKTA]
+
+Pada hari ini, [HARI], tanggal [TANGGAL], menghadap kepada saya, [NAMA NOTARIS], S.H., M.Kn., Notaris di [KOTA], dengan dihadiri oleh dua orang saksi:
+Tuan/Nyonya [NAMA PEWARIS], dalam keadaan sehat jasmani dan rohani, menerangkan kehendak terakhirnya sebagai berikut:
+
+1. Mencabut segala surat wasiat yang pernah dibuat sebelum akta ini.
+2. Menunjuk [NAMA PENERIMA WASIAT] untuk menerima bagian harta berupa [URAIAN ASET], dengan tetap memperhatikan hak mutlak (legitieme portie) para ahli waris menurut hukum yang berlaku.
+3. Menunjuk [NAMA PELAKSANA WASIAT] sebagai Pelaksana Wasiat (Executeur Testamentair).
+
+Notaris telah membacakan isi wasiat ini kepada Penghadap dengan jelas di hadapan para saksi, lalu ditandatangani bersama.`
+      },
+      {
+        id: 'deed-12',
+        title: 'Akta Pendirian Yayasan',
+        category: 'Korporasi',
+        access: 'premium',
+        summary: 'Draft pendirian yayasan sosial, pendidikan, atau keagamaan lengkap dengan organ Pembina, Pengurus, dan Pengawas sesuai UU Yayasan.',
+        content: `AKTA PENDIRIAN YAYASAN
+YAYASAN [NAMA YAYASAN]
+Nomor: [NOMOR AKTA]
+
+Pada hari ini, [HARI], tanggal [TANGGAL], menghadap kepada saya, [NAMA NOTARIS], S.H., M.Kn., Notaris di [KOTA]:
+[NAMA PENDIRI], dengan ini memisahkan sebagian kekayaan pribadinya sebesar Rp [NOMINAL KEKAYAAN AWAL] sebagai kekayaan awal untuk mendirikan Yayasan.
+
+Pasal 1 - Nama dan Tempat Kedudukan
+Yayasan ini bernama Yayasan [NAMA YAYASAN], berkedudukan di [KOTA].
+
+Pasal 2 - Maksud dan Tujuan
+Yayasan mempunyai maksud dan tujuan di bidang Sosial, Kemanusiaan, dan Keagamaan.
+
+Pasal 3 - Organ Yayasan
+Yayasan mempunyai organ yang terdiri atas:
+a. Pembina: [NAMA PEMBINA]
+b. Pengurus (Ketua, Sekretaris, Bendahara): [SUSUNAN PENGURUS]
+c. Pengawas: [NAMA PENGAWAS]
+
+DEMIKIANLAH AKTA INI dibuat untuk dimintakan pengesahan kepada Menteri Hukum dan HAM Republik Indonesia.`
+      },
+      {
+        id: 'deed-13',
+        title: 'Akta Pendirian CV (Persekutuan Komanditer)',
+        category: 'Korporasi',
+        access: 'gratis',
+        b2Url: 'https://f005.backblazeb2.com/file/aktapro-demo/Akta_Pendirian_CV.docx',
+        summary: 'Draft pendirian CV lengkap dengan pembagian sekutu aktif (komplementer) dan sekutu pasif (komanditer).',
+        content: `AKTA PENDIRIAN PERSEKUTUAN KOMANDITER
+CV [NAMA CV]
+Nomor: [NOMOR AKTA]
+
+Pada hari ini, [HARI], tanggal [TANGGAL], menghadap kepada saya, [NAMA NOTARIS], S.H., M.Kn.:
+1. Tuan/Nyonya [SEKUTU AKTIF], sebagai Persero Pengurus (Komplementer).
+2. Tuan/Nyonya [SEKUTU PASIF], sebagai Persero Komanditer.
+
+Para penghadap sepakat mendirikan suatu Persekutuan Komanditer dengan nama CV [NAMA CV] berkedudukan di [KOTA], bergerak di bidang [KBLI].`
+      },
+      {
+        id: 'deed-14',
+        title: 'Surat Kuasa Membebankan Hak Tanggungan (SKMHT)',
+        category: 'Properti',
+        access: 'premium',
+        b2Url: 'https://f005.backblazeb2.com/file/aktapro-demo/SKMHT_Standar.docx',
+        summary: 'Draft SKMHT untuk pembebanan jaminan kredit perbankan atas sertifikat SHM atau SHGB.',
+        content: `SURAT KUASA MEMBEBANKAN HAK TANGGUNGAN (SKMHT)
+Nomor: [NOMOR AKTA]
+
+Yang bertanda tangan di bawah ini memberikan kuasa khusus yang tidak dapat ditarik kembali kepada [NAMA BANK/KREDITUR] untuk membebankan Hak Tanggungan atas sebidang tanah Sertifikat Hak Milik No. [NOMOR SHM] guna menjamin pelunasan hutang sebesar Rp [PLAFON].`
+      },
+      {
+        id: 'deed-15',
+        title: 'Akta Jaminan Fidusia',
+        category: 'Perjanjian',
+        access: 'premium',
+        summary: 'Draft akta pembebanan jaminan fidusia untuk benda bergerak seperti kendaraan bermotor atau mesin usaha.',
+        content: `AKTA JAMINAN FIDUSIA
+Nomor: [NOMOR AKTA]
+
+Pemberi Fidusia dengan ini menyerahkan hak milik secara kepercayaan (fidusia) kepada Penerima Fidusia atas objek berupa [URAIAN KENDARAAN/MESIN] sebagai jaminan pelunasan fasilitas pembiayaan sebesar Rp [NOMINAL].`
+      },
+      {
+        id: 'deed-16',
+        title: 'Surat Keterangan Hak Waris (SKHW) Umum',
+        category: 'Keluarga',
+        access: 'gratis',
+        summary: 'Template dasar pernyataan ahli waris untuk keperluan administrasi bank atau pengurusan dokumen keluarga.',
+        content: `SURAT PERNYATAAN AHLI WARIS
+
+Kami yang bertanda tangan di bawah ini menyatakan bahwa almarhum/almarhumah [NAMA PEWARIS] telah meninggal dunia pada tanggal [TANGGAL] di [KOTA], dan meninggalkan ahli waris yang sah sebagai berikut:
+1. [NAMA AHLI WARIS 1] — [HUBUNGAN]
+2. [NAMA AHLI WARIS 2] — [HUBUNGAN]
+
+Demikian surat pernyataan ini dibuat dengan sebenarnya untuk dipergunakan sebagaimana mestinya.`
+      }
+    ];
+
+    const state = {
+      user: null,
+      deeds: [],
+      payments: [],
+      members: [],
+      adminPassword: 'admin123',
+      selectedPlan: 'tahunan',
+      selectedMethod: 'QRIS',
+      proofDataUrl: '',
+      currentDeed: null,
+      activeView: 'katalog',
+      currentPage: 1,
+      perPage: 12,
+      docxQueue: [],
+      bulkRows: []
+    };
+
+    const SEED_MEMBERS = [
+      { id: 'demo-gratis', name: 'Budi Santoso (Demo)', email: 'gratis@aktapro.id', role: 'member', tier: 'gratis', expiry: null, createdAt: '2026-11-10T08:00:00.000Z' },
+      { id: 'demo-premium', name: 'Siti Rahma, S.H. (Demo)', email: 'premium@aktapro.id', role: 'member', tier: 'premium', expiry: new Date(Date.now() + 180 * 86400000).toISOString(), createdAt: '2026-10-05T09:30:00.000Z' },
+      { id: 'mem-003', name: 'Dr. Andi Pratama, M.Kn.', email: 'andi.notaris@gmail.com', role: 'member', tier: 'premium', expiry: new Date(Date.now() + 300 * 86400000).toISOString(), createdAt: '2026-09-21T11:15:00.000Z' },
+      { id: 'mem-004', name: 'Dewi Lestari, S.H.', email: 'dewi.lestari@kantorhukum.id', role: 'member', tier: 'gratis', expiry: null, createdAt: '2026-12-01T14:20:00.000Z' }
+    ];
+
+    const PLANS = {
+      bulanan: { id: 'bulanan', name: 'Paket Bulanan (30 Hari)', price: 99000, days: 30 },
+      tahunan: { id: 'tahunan', name: 'Paket Tahunan (365 Hari - Hemat 24%)', price: 899000, days: 365 }
+    };
+
+    function formatRupiah(num) {
+      return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+    }
+
+    function formatDateID(dateStr) {
+      if (!dateStr) return '-';
+      const d = new Date(dateStr);
+      if (isNaN(d.getTime())) return dateStr;
+      return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    function toast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-red-600 text-white',
+        warning: 'bg-amber-500 text-navy-950',
+        info: 'bg-navy-900 text-white'
+      };
+      const icons = {
+        success: 'fa-circle-check',
+        error: 'fa-circle-exclamation',
+        warning: 'fa-triangle-exclamation',
+        info: 'fa-circle-info'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto rounded-xl px-4 py-3 shadow-lg text-sm font-medium flex items-center gap-2.5 transition-all duration-300 ${colors[type] || colors.info}`;
+      el.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${msg}</span>`;
+      container.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3200);
+    }
+
+    // Initialize Firebase safely
+    async function initFirebase() {
+      try {
+        const defaultFirebaseConfig = {
+          apiKey: "AIzaSyAszt_RLqmfLcR__UCBE3uEXYmndojQPQQ",
+          authDomain: "akta-pro-3d284.firebaseapp.com",
+          projectId: "akta-pro-3d284",
+          storageBucket: "akta-pro-3d284.firebasestorage.app",
+          messagingSenderId: "492360281721",
+          appId: "1:492360281721:web:ae1d89e31344436659aea8"
+        };
+        const firebaseConfig = typeof __firebase_config !== 'undefined'
+          ? JSON.parse(__firebase_config)
+          : defaultFirebaseConfig;
+        const fbApp = initializeApp(firebaseConfig);
+        db = getFirestore(fbApp);
+        auth = getAuth(fbApp);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        fbUser = auth.currentUser;
+
+        // Seed deeds if empty
+        const deedsRef = collection(db, 'artifacts', appId, 'public', 'data', 'deeds');
+        const snap = await getDocs(deedsRef);
+        if (snap.empty) {
+          for (const d of SEED_DEEDS) {
+            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'deeds', d.id), d);
+          }
+        }
+
+        // Realtime listener for Deeds
+        onSnapshot(deedsRef, (snapshot) => {
+          const list = [];
+          snapshot.forEach(docSnap => list.push({ id: docSnap.id, ...docSnap.data() }));
+          state.deeds = list.length ? list : [...SEED_DEEDS];
+          app.renderCatalog();
+          app.renderAdminDeeds();
+        }, () => {
+          state.deeds = [...SEED_DEEDS];
+          app.renderCatalog();
+        });
+
+        // Realtime listener for Payments
+        const payRef = collection(db, 'artifacts', appId, 'public', 'data', 'payments');
+        onSnapshot(payRef, (snapshot) => {
+          const list = [];
+          snapshot.forEach(docSnap => list.push({ id: docSnap.id, ...docSnap.data() }));
+          list.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+          state.payments = list;
+          app.renderRiwayat();
+          app.renderAdminPayments();
+        }, () => {});
+
+        // Realtime listener for Members
+        const memRef = collection(db, 'artifacts', appId, 'public', 'data', 'members');
+        onSnapshot(memRef, (snapshot) => {
+          const list = [];
+          snapshot.forEach(docSnap => list.push({ id: docSnap.id, ...docSnap.data() }));
+          state.members = list.length ? list : [...SEED_MEMBERS];
+          app.renderAdminMembers();
+        }, () => {});
+      } catch (err) {
+        console.warn('Running with in-memory fallback:', err);
+      }
+    }
+
+    const app = {
+      async init() {
+        state.deeds = [...SEED_DEEDS];
+        state.members = [...SEED_MEMBERS];
+        document.getElementById('pay-date').value = new Date().toISOString().split('T')[0];
+        this.setupDocxDropzone();
+        this.renderCatalog();
+        this.selectPlan('tahunan');
+        this.selectPaymentMethod('QRIS');
+        this.loginDemo('gratis', true);
+        await initFirebase();
+      },
+
+      navigate(view) {
+        if (view === 'admin' && state.user?.role !== 'admin') {
+          document.getElementById('admin-password-input').value = '';
+          document.getElementById('modal-admin-password').classList.remove('hidden');
+          return;
+        }
+        state.activeView = view;
+        ['katalog', 'upgrade', 'riwayat', 'admin'].forEach(v => {
+          document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
+        });
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          const active = btn.dataset.nav === view;
+          btn.classList.toggle('bg-navy-800', active);
+          btn.classList.toggle('text-white', active);
+          btn.classList.toggle('text-slate-300', !active);
+        });
+        document.querySelectorAll('.bnav-btn[data-bnav]').forEach(btn => {
+          const active = btn.dataset.bnav === view;
+          btn.classList.toggle('text-navy-900', active);
+          btn.classList.toggle('font-semibold', active);
+          btn.classList.toggle('text-slate-500', !active);
+        });
+        if (view === 'riwayat') this.renderRiwayat();
+        if (view === 'admin') { this.renderAdminPayments(); this.renderAdminDeeds(); this.renderAdminMembers(); }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      },
+
+      toggleMobileMenu(force) {
+        const menu = document.getElementById('mobile-menu');
+        const show = typeof force === 'boolean' ? force : menu.classList.contains('hidden');
+        menu.classList.toggle('hidden', !show);
+      },
+
+      openAuthModal(mode = 'login') {
+        const modal = document.getElementById('modal-auth');
+        modal.classList.remove('hidden');
+        const loggedIn = Boolean(state.user);
+        document.getElementById('auth-forms-container').classList.toggle('hidden', mode === 'account' && loggedIn);
+        document.getElementById('auth-account-summary').classList.toggle('hidden', !(mode === 'account' && loggedIn));
+        document.getElementById('auth-modal-title').textContent = (mode === 'account' && loggedIn) ? 'Profil & Ganti Akun' : 'Masuk / Daftar AktaPro';
+        if (loggedIn) {
+          document.getElementById('acc-name').textContent = state.user.name;
+          document.getElementById('acc-email').textContent = state.user.email;
+          const badge = document.getElementById('acc-tier-badge');
+          if (state.user.role === 'admin') {
+            badge.textContent = 'Administrator';
+            badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-navy-900 text-gold-400';
+            document.getElementById('acc-expiry').textContent = 'Akses penuh sistem';
+          } else if (state.user.tier === 'premium') {
+            badge.textContent = 'Member Premium';
+            badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-gold-100 text-gold-700';
+            document.getElementById('acc-expiry').textContent = state.user.expiry ? `Aktif s.d. ${formatDateID(state.user.expiry)}` : '';
+          } else {
+            badge.textContent = 'Member Gratis';
+            badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
+            document.getElementById('acc-expiry').textContent = 'Akses akta gratis';
+          }
+        }
+      },
+
+      closeModal(id) {
+        document.getElementById(id).classList.add('hidden');
+      },
+
+      switchAuthTab(tab) {
+        const isLogin = tab === 'login';
+        document.getElementById('form-login').classList.toggle('hidden', !isLogin);
+        document.getElementById('form-register').classList.toggle('hidden', isLogin);
+        document.getElementById('tab-auth-login').className = isLogin
+          ? 'flex-1 pb-2.5 text-sm font-bold text-navy-900 border-b-2 border-navy-900'
+          : 'flex-1 pb-2.5 text-sm font-semibold text-slate-400 border-b-2 border-transparent';
+        document.getElementById('tab-auth-register').className = !isLogin
+          ? 'flex-1 pb-2.5 text-sm font-bold text-navy-900 border-b-2 border-navy-900'
+          : 'flex-1 pb-2.5 text-sm font-semibold text-slate-400 border-b-2 border-transparent';
+      },
+
+      loginDemo(type, silent = false) {
+        const nextYear = new Date(Date.now() + 365 * 86400000).toISOString();
+        if (type === 'gratis') {
+          state.user = { id: 'demo-gratis', name: 'Budi Santoso (Demo)', email: 'gratis@aktapro.id', role: 'member', tier: 'gratis', expiry: null };
+        } else if (type === 'premium') {
+          state.user = { id: 'demo-premium', name: 'Siti Rahma, S.H. (Demo)', email: 'premium@aktapro.id', role: 'member', tier: 'premium', expiry: nextYear };
+        } else {
+          if (!silent) {
+            this.closeModal('modal-auth');
+            document.getElementById('admin-password-input').value = '';
+            document.getElementById('modal-admin-password').classList.remove('hidden');
+            return;
+          }
+          state.user = { id: 'demo-admin', name: 'Admin AktaPro', email: 'admin@aktapro.id', role: 'admin', tier: 'premium', expiry: nextYear };
+        }
+        this.updateAuthUI();
+        this.closeModal('modal-auth');
+        if (!silent) {
+          toast(`Berhasil masuk sebagai ${state.user.name}`, 'success');
+        }
+      },
+
+      verifyAdminPassword(e) {
+        e.preventDefault();
+        const input = document.getElementById('admin-password-input').value;
+        if (input !== state.adminPassword) {
+          toast('Password Admin salah! (Default: admin123)', 'error');
+          return;
+        }
+        const nextYear = new Date(Date.now() + 365 * 86400000).toISOString();
+        state.user = { id: 'demo-admin', name: 'Admin AktaPro', email: 'admin@aktapro.id', role: 'admin', tier: 'premium', expiry: nextYear };
+        this.updateAuthUI();
+        this.closeModal('modal-admin-password');
+        toast('Akses Administrator diberikan!', 'success');
+        this.navigate('admin');
+      },
+
+      async handleLogin(e) {
+        e.preventDefault();
+        const email = document.getElementById('login-email').value.trim().toLowerCase();
+        const password = document.getElementById('login-password').value;
+        if (email.includes('admin')) {
+          if (password !== state.adminPassword) {
+            toast('Password Admin salah! (Default: admin123)', 'error');
+            return;
+          }
+          state.user = { id: 'demo-admin', name: 'Admin AktaPro', email, role: 'admin', tier: 'premium', expiry: new Date(Date.now() + 365 * 86400000).toISOString() };
+          this.updateAuthUI();
+          this.closeModal('modal-auth');
+          toast('Berhasil masuk sebagai Administrator', 'success');
+          this.navigate('admin');
+          return;
+        }
+        const name = email.split('@')[0].replace(/[._-]/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+        state.user = { id: 'u-' + btoa(email).replace(/[^a-zA-Z0-9]/g, '').slice(0, 12), name, email, role: 'member', tier: 'gratis', expiry: null };
+        if (db && fbUser) {
+          try {
+            const uSnap = await getDocs(collection(db, 'artifacts', appId, 'public', 'data', 'members'));
+            uSnap.forEach(d => { if (d.data().email === email) state.user = { id: d.id, ...d.data() }; });
+          } catch {}
+        }
+        this.updateAuthUI();
+        this.closeModal('modal-auth');
+        toast(`Selamat datang kembali, ${state.user.name}`, 'success');
+      },
+
+      async handleRegister(e) {
+        e.preventDefault();
+        const name = document.getElementById('reg-name').value.trim();
+        const email = document.getElementById('reg-email').value.trim().toLowerCase();
+        const newUser = { id: 'u-' + Date.now(), name, email, role: 'member', tier: 'gratis', expiry: null, createdAt: new Date().toISOString() };
+        state.user = newUser;
+        if (!state.members.some(m => m.email === email)) state.members.unshift(newUser);
+        if (db && fbUser) {
+          try { await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'members', newUser.id), newUser); } catch {}
+        }
+        this.updateAuthUI();
+        this.closeModal('modal-auth');
+        toast('Akun baru berhasil dibuat dengan status Member Gratis!', 'success');
+      },
+
+      logout() {
+        state.user = null;
+        this.updateAuthUI();
+        this.closeModal('modal-auth');
+        this.navigate('katalog');
+        toast('Anda telah keluar dari akun.', 'info');
+      },
+
+      updateAuthUI() {
+        const loggedIn = Boolean(state.user);
+        const isAdmin = state.user?.role === 'admin';
+        const isPremium = state.user?.tier === 'premium' || isAdmin;
+
+        document.getElementById('header-user-area').classList.toggle('hidden', !loggedIn);
+        document.getElementById('header-user-area').classList.toggle('flex', loggedIn);
+        document.getElementById('header-login-btn').classList.toggle('hidden', loggedIn);
+        document.getElementById('mobile-user-summary').classList.toggle('hidden', !loggedIn);
+        document.getElementById('nav-admin-desktop').classList.toggle('hidden', !isAdmin);
+        document.getElementById('nav-admin-mobile').classList.toggle('hidden', !isAdmin);
+        document.getElementById('bnav-admin').classList.toggle('hidden', !isAdmin);
+        document.getElementById('bnav-account').classList.toggle('hidden', isAdmin);
+        document.getElementById('status-banner').classList.toggle('hidden', !loggedIn);
+
+        if (loggedIn) {
+          document.getElementById('header-user-name').textContent = state.user.name;
+          document.getElementById('mobile-user-name').textContent = state.user.name;
+          const badge = document.getElementById('header-user-badge');
+          const mBadge = document.getElementById('mobile-user-badge');
+          const mExpiry = document.getElementById('mobile-user-expiry');
+
+          const bTitle = document.getElementById('banner-title');
+          const bPill = document.getElementById('banner-pill');
+          const bDesc = document.getElementById('banner-desc');
+          const bIcon = document.getElementById('banner-icon-box');
+          const bCta = document.getElementById('banner-cta-wrap');
+
+          if (isAdmin) {
+            badge.textContent = 'Admin';
+            badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-gold-500/20 text-gold-300 border border-gold-400/40 mt-0.5';
+            mBadge.textContent = 'Admin';
+            mBadge.className = 'text-[10px] font-bold px-2.5 py-1 rounded-full bg-gold-500/20 text-gold-300';
+            mExpiry.textContent = 'Akses penuh administrator';
+
+            bTitle.textContent = 'Mode Administrator Aktif';
+            bPill.textContent = 'ADMIN';
+            bPill.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-navy-900 text-gold-400';
+            bDesc.textContent = 'Anda memiliki akses penuh untuk memverifikasi pembayaran member, mengelola katalog akta, dan import file .docx / Excel.';
+            bIcon.className = 'w-11 h-11 rounded-xl flex items-center justify-center shrink-0 bg-navy-100 text-navy-900';
+            bIcon.innerHTML = '<i class="fa-solid fa-shield-halved text-lg"></i>';
+            bCta.innerHTML = `<button onclick="app.navigate('admin')" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 font-semibold text-xs sm:text-sm transition shadow-sm flex items-center justify-center gap-2"><i class="fa-solid fa-shield-halved"></i> Buka Panel Admin</button>`;
+          } else if (isPremium) {
+            badge.textContent = 'Member Premium';
+            badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-gold-500/20 text-gold-300 border border-gold-400/40 mt-0.5';
+            mBadge.textContent = 'Premium';
+            mBadge.className = 'text-[10px] font-bold px-2.5 py-1 rounded-full bg-gold-500/20 text-gold-300';
+            mExpiry.textContent = state.user.expiry ? `Aktif s.d. ${formatDateID(state.user.expiry)}` : 'Aktif';
+
+            bTitle.textContent = 'Status Akun: Member Premium';
+            bPill.textContent = 'PREMIUM';
+            bPill.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-gold-100 text-gold-700';
+            bDesc.textContent = state.user.expiry ? `Seluruh draft akta Gratis & Premium terbuka penuh hingga ${formatDateID(state.user.expiry)}.` : 'Seluruh draft akta Gratis & Premium terbuka penuh.';
+            bIcon.className = 'w-11 h-11 rounded-xl flex items-center justify-center shrink-0 bg-gold-100 text-gold-600';
+            bIcon.innerHTML = '<i class="fa-solid fa-crown text-lg"></i>';
+            bCta.innerHTML = `<button onclick="app.navigate('riwayat')" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-2"><i class="fa-solid fa-clock-rotate-left"></i> Lihat Masa Aktif</button>`;
+          } else {
+            badge.textContent = 'Member Gratis';
+            badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 mt-0.5';
+            mBadge.textContent = 'Gratis';
+            mBadge.className = 'text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300';
+            mExpiry.textContent = 'Akses terbatas akta gratis';
+
+            bTitle.textContent = 'Status Akun: Member Gratis';
+            bPill.textContent = 'GRATIS';
+            bPill.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
+            bDesc.textContent = `Anda dapat mengakses draft akta berlabel Gratis. Upgrade ke Premium untuk membuka seluruh ${state.deeds.length}+ draft akta lengkap.`;
+            bIcon.className = 'w-11 h-11 rounded-xl flex items-center justify-center shrink-0 bg-emerald-50 text-emerald-600';
+            bIcon.innerHTML = '<i class="fa-solid fa-id-card text-lg"></i>';
+            bCta.innerHTML = `<button onclick="app.navigate('upgrade')" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 font-semibold text-xs sm:text-sm transition shadow-sm flex items-center justify-center gap-2"><i class="fa-solid fa-crown"></i> Upgrade ke Premium</button>`;
+          }
+        }
+        this.renderCatalog();
+      },
+
+      renderCatalog(resetPage = false) {
+        if (resetPage) state.currentPage = 1;
+        const q = (document.getElementById('search-input')?.value || '').toLowerCase();
+        const cat = document.getElementById('filter-category')?.value || 'Semua';
+        const acc = document.getElementById('filter-access')?.value || 'Semua';
+
+        const filtered = state.deeds.filter(d => {
+          const matchQ = (d.title || '').toLowerCase().includes(q) || (d.summary || '').toLowerCase().includes(q) || (d.category || '').toLowerCase().includes(q);
+          const matchCat = cat === 'Semua' || d.category === cat;
+          const matchAcc = acc === 'Semua' || d.access === acc;
+          return matchQ && matchCat && matchAcc;
+        });
+
+        const total = filtered.length;
+        const totalPages = Math.max(1, Math.ceil(total / state.perPage));
+        if (state.currentPage > totalPages) state.currentPage = totalPages;
+        const startIdx = (state.currentPage - 1) * state.perPage;
+        const pageItems = filtered.slice(startIdx, startIdx + state.perPage);
+
+        document.getElementById('catalog-count').textContent = `Menampilkan ${pageItems.length} dari ${total} draft akta (total koleksi: ${state.deeds.length})`;
+        const grid = document.getElementById('catalog-grid');
+        if (!filtered.length) {
+          grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-10 text-center text-slate-500 text-sm">Tidak ada draft akta yang cocok dengan pencarian Anda.</div>`;
+          this.renderPagination(0, 1);
+          return;
+        }
+
+        const canAccessPremium = state.user?.tier === 'premium' || state.user?.role === 'admin';
+        grid.innerHTML = pageItems.map(d => {
+          const isPrem = d.access === 'premium';
+          const locked = isPrem && !canAccessPremium;
+          const badge = isPrem
+            ? `<span class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-gold-100 text-gold-700 border border-gold-200"><i class="fa-solid ${locked ? 'fa-lock' : 'fa-crown'} text-[10px]"></i> PREMIUM</span>`
+            : `<span class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200">GRATIS</span>`;
+          const b2Badge = d.b2Url
+            ? `<span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200" title="Tersedia file unduhan Backblaze B2"><i class="fa-solid fa-cloud-arrow-down"></i> B2</span>`
+            : '';
+          return `
+            <article onclick="app.openDeed('${d.id}')" class="cursor-pointer bg-white rounded-2xl border border-slate-200 hover:border-navy-700/40 shadow-sm hover:shadow-md transition p-5 flex flex-col justify-between gap-4 group">
+              <div class="space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-[11px] font-semibold text-navy-700 bg-navy-50 px-2.5 py-0.5 rounded-md">${d.category}</span>
+                    ${b2Badge}
+                  </div>
+                  ${badge}
+                </div>
+                <h3 class="font-bold text-navy-900 text-base group-hover:text-navy-700 transition leading-snug">${d.title}</h3>
+                <p class="text-xs text-slate-600 leading-relaxed line-clamp-2">${d.summary || ''}</p>
+              </div>
+              <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold">
+                <span class="${locked ? 'text-gold-700' : 'text-navy-900'}">
+                  ${locked ? '<i class="fa-solid fa-lock mr-1"></i>Terkunci (Upgrade)' : '<i class="fa-regular fa-file-lines mr-1"></i>Buka Draft'}
+                </span>
+                <i class="fa-solid fa-arrow-right text-slate-400 group-hover:translate-x-1 transition-transform"></i>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        this.renderPagination(total, totalPages);
+      },
+
+      renderPagination(total, totalPages) {
+        const info = document.getElementById('pagination-info');
+        const btns = document.getElementById('pagination-buttons');
+        if (!info || !btns) return;
+        if (total === 0) {
+          info.textContent = 'Menampilkan 0–0 dari 0 akta';
+          btns.innerHTML = '';
+          return;
+        }
+        const start = (state.currentPage - 1) * state.perPage + 1;
+        const end = Math.min(total, state.currentPage * state.perPage);
+        info.textContent = `Menampilkan ${start}–${end} dari ${total} akta`;
+
+        let html = `<button onclick="app.goToPage(${state.currentPage - 1})" ${state.currentPage === 1 ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold ${state.currentPage === 1 ? 'text-slate-300 cursor-not-allowed' : 'text-navy-900 hover:bg-slate-100'}">Sebelumnya</button>`;
+        const maxShow = 5;
+        let pStart = Math.max(1, state.currentPage - 2);
+        let pEnd = Math.min(totalPages, pStart + maxShow - 1);
+        if (pEnd - pStart < maxShow - 1) pStart = Math.max(1, pEnd - maxShow + 1);
+        for (let i = pStart; i <= pEnd; i++) {
+          const active = i === state.currentPage;
+          html += `<button onclick="app.goToPage(${i})" class="w-8 h-8 rounded-lg text-xs font-bold transition ${active ? 'bg-navy-900 text-gold-400 shadow-sm' : 'border border-slate-200 text-slate-600 hover:bg-slate-100'}">${i}</button>`;
+        }
+        html += `<button onclick="app.goToPage(${state.currentPage + 1})" ${state.currentPage === totalPages ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold ${state.currentPage === totalPages ? 'text-slate-300 cursor-not-allowed' : 'text-navy-900 hover:bg-slate-100'}">Berikutnya</button>`;
+        btns.innerHTML = html;
+      },
+
+      goToPage(page) {
+        state.currentPage = page;
+        this.renderCatalog();
+        document.getElementById('catalog-grid')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      },
+
+      openDeed(id) {
+        const deed = state.deeds.find(d => d.id === id);
+        if (!deed) return;
+        state.currentDeed = deed;
+
+        const canAccess = deed.access === 'gratis' || state.user?.tier === 'premium' || state.user?.role === 'admin';
+        document.getElementById('modal-deed-title').textContent = deed.title;
+        document.getElementById('print-deed-title').textContent = deed.title;
+        document.getElementById('modal-deed-category').textContent = deed.category;
+
+        const badge = document.getElementById('modal-deed-badge');
+        badge.textContent = deed.access === 'premium' ? 'PREMIUM' : 'GRATIS';
+        badge.className = deed.access === 'premium'
+          ? 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-gold-500 text-navy-950'
+          : 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500 text-white';
+
+        const contentEl = document.getElementById('modal-deed-content');
+        contentEl.textContent = deed.content;
+        contentEl.classList.toggle('premium-blur', !canAccess);
+        document.getElementById('modal-deed-lock').classList.toggle('hidden', canAccess);
+        document.getElementById('modal-deed-footer').classList.toggle('hidden', !canAccess);
+
+        const b2Btn = document.getElementById('modal-deed-b2-btn');
+        if (canAccess && deed.b2Url) {
+          b2Btn.href = deed.b2Url;
+          b2Btn.classList.remove('hidden');
+        } else {
+          b2Btn.classList.add('hidden');
+          b2Btn.href = '#';
+        }
+
+        document.getElementById('modal-deed').classList.remove('hidden');
+      },
+
+      copyDeedContent() {
+        if (!state.currentDeed) return;
+        this.copyText(state.currentDeed.content, 'Isi draft akta');
+      },
+
+      downloadDeedWord() {
+        if (!state.currentDeed) return;
+        const canAccess = state.currentDeed.access === 'gratis' || state.user?.tier === 'premium' || state.user?.role === 'admin';
+        if (!canAccess) {
+          toast('Upgrade ke Member Premium untuk mengunduh file Word akta ini.', 'warning');
+          return;
+        }
+
+        const safeTitle = String(state.currentDeed.title || 'Draft_Akta')
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const safeCategory = String(state.currentDeed.category || '')
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const safeContent = String(state.currentDeed.content || '')
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/\n/g, '<br>');
+
+        const wordHtml = `
+          <html xmlns:o="urn:schemas-microsoft-com:office:office"
+                xmlns:w="urn:schemas-microsoft-com:office:word"
+                xmlns="http://www.w3.org/TR/REC-html40">
+          <head>
+            <meta charset="utf-8">
+            <title>${safeTitle}</title>
+            <style>
+              @page { margin: 2cm; }
+              body { font-family: "Times New Roman", serif; font-size: 12pt; line-height: 1.5; color: #000000; }
+              .meta { font-family: Arial, sans-serif; font-size: 9pt; color: #666666; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4pt; }
+              h1 { font-size: 15pt; margin: 0 0 14pt 0; padding-bottom: 8pt; border-bottom: 1.5pt solid #0b192c; color: #0b192c; }
+              .content { white-space: pre-wrap; }
+            </style>
+          </head>
+          <body>
+            <p class="meta">Draft Referensi — AktaPro (${safeCategory})</p>
+            <h1>${safeTitle}</h1>
+            <div class="content">${safeContent}</div>
+          </body>
+          </html>
+        `;
+
+        const blob = new Blob(['\ufeff', wordHtml], { type: 'application/msword' });
+        const url = URL.createObjectURL(blob);
+        const fileName = String(state.currentDeed.title || 'Draft_Akta')
+          .replace(/[^a-zA-Z0-9\s-_]/g, '')
+          .trim()
+          .replace(/\s+/g, '_') + '.doc';
+
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        toast(`File "${fileName}" berhasil diunduh!`, 'success');
+      },
+
+      printDeed() {
+        if (!state.currentDeed) return;
+        const container = document.getElementById('print-only-container');
+        if (!container) return;
+
+        const safeTitle = String(state.currentDeed.title || '')
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const safeCategory = String(state.currentDeed.category || '')
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const safeContent = String(state.currentDeed.content || '')
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+        container.innerHTML = `
+          <div style="border-bottom: 2px solid #0b192c; padding-bottom: 12px; margin-bottom: 20px;">
+            <p style="font-size: 9pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: #8a5f16; margin: 0;">
+              Draft Referensi — AktaPro (${safeCategory})
+            </p>
+            <h1 style="font-size: 16pt; font-weight: 700; color: #0b192c; margin: 6px 0 0 0;">
+              ${safeTitle}
+            </h1>
+          </div>
+          <pre>${safeContent}</pre>
+        `;
+
+        setTimeout(() => {
+          window.print();
+        }, 120);
+      },
+
+      selectPlan(planId) {
+        state.selectedPlan = planId;
+        const plan = PLANS[planId];
+        document.getElementById('payment-total-label').textContent = formatRupiah(plan.price);
+        document.getElementById('qris-amount').textContent = formatRupiah(plan.price);
+        document.getElementById('qris-amount-inline').textContent = formatRupiah(plan.price);
+
+        ['bulanan', 'tahunan'].forEach(id => {
+          const card = document.getElementById(`plan-card-${id}`);
+          const active = id === planId;
+          card.classList.toggle('border-gold-500', active);
+          card.classList.toggle('shadow-md', active);
+          card.classList.toggle('border-slate-200', !active);
+          const radio = card.querySelector('.plan-radio');
+          if (active) {
+            radio.className = 'w-5 h-5 rounded-full border-2 border-gold-500 bg-gold-500 flex items-center justify-center plan-radio';
+            radio.innerHTML = '<i class="fa-solid fa-check text-[10px] text-white"></i>';
+          } else {
+            radio.className = 'w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center plan-radio';
+            radio.innerHTML = '';
+          }
+        });
+      },
+
+      selectPaymentMethod(method) {
+        state.selectedMethod = method;
+        document.getElementById('pay-method-input').value = method;
+        document.querySelectorAll('.pay-tab').forEach(btn => {
+          const active = btn.dataset.method === method;
+          btn.className = active
+            ? 'pay-tab py-3 px-2 rounded-xl border-2 border-navy-900 bg-navy-50 text-navy-900 font-bold text-xs sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-1.5 transition'
+            : 'pay-tab py-3 px-2 rounded-xl border-2 border-slate-200 bg-white text-slate-600 font-semibold text-xs sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-1.5 transition hover:border-slate-300';
+        });
+        document.getElementById('method-detail-qris').classList.toggle('hidden', method !== 'QRIS');
+        document.getElementById('method-detail-bank').classList.toggle('hidden', method !== 'Transfer Bank');
+        document.getElementById('method-detail-dana').classList.toggle('hidden', method !== 'DANA');
+      },
+
+      previewProof(e) {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const max = 480;
+            const scale = Math.min(1, max / Math.max(img.width, img.height));
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            state.proofDataUrl = canvas.toDataURL('image/jpeg', 0.65);
+            const prev = document.getElementById('pay-proof-preview');
+            prev.src = state.proofDataUrl;
+            prev.classList.remove('hidden');
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      },
+
+      async submitPayment(e) {
+        e.preventDefault();
+        if (!state.user) {
+          this.openAuthModal('login');
+          toast('Silakan masuk terlebih dahulu untuk konfirmasi pembayaran.', 'warning');
+          return;
+        }
+        const plan = PLANS[state.selectedPlan];
+        const payment = {
+          id: 'PAY-' + Date.now(),
+          userId: state.user.id,
+          userName: state.user.name,
+          userEmail: state.user.email,
+          planId: plan.id,
+          planName: plan.name,
+          amount: plan.price,
+          days: plan.days,
+          method: state.selectedMethod,
+          senderName: document.getElementById('pay-sender').value.trim(),
+          payDate: document.getElementById('pay-date').value,
+          note: document.getElementById('pay-note').value.trim(),
+          proofImage: state.proofDataUrl || '',
+          status: 'Menunggu Verifikasi',
+          createdAt: new Date().toISOString()
+        };
+
+        state.payments.unshift(payment);
+        if (db && fbUser) {
+          try { await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'payments', payment.id), payment); } catch {}
+        }
+
+        document.getElementById('payment-confirm-form').reset();
+        document.getElementById('pay-date').value = new Date().toISOString().split('T')[0];
+        document.getElementById('pay-method-input').value = state.selectedMethod;
+        document.getElementById('pay-proof-preview').classList.add('hidden');
+        state.proofDataUrl = '';
+
+        toast('Konfirmasi pembayaran terkirim! Status: Menunggu Verifikasi.', 'success');
+        this.navigate('riwayat');
+      },
+
+      renderRiwayat() {
+        const wrap = document.getElementById('riwayat-list');
+        if (!wrap) return;
+        const list = state.user?.role === 'admin'
+          ? state.payments
+          : state.payments.filter(p => p.userId === state.user?.id || p.userEmail === state.user?.email);
+
+        if (!list.length) {
+          wrap.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-10 text-center text-slate-500 text-sm">Belum ada riwayat pembayaran. Klik <strong>Perpanjang / Upgrade</strong> untuk berlangganan Premium.</div>`;
+          return;
+        }
+
+        wrap.innerHTML = list.map(p => {
+          const stClass = p.status === 'Disetujui'
+            ? 'bg-emerald-100 text-emerald-700'
+            : p.status === 'Ditolak'
+              ? 'bg-red-100 text-red-700'
+              : 'bg-amber-100 text-amber-800';
+          return `
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-bold text-navy-900 text-sm sm:text-base">${p.planName}</span>
+                  <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${stClass}">${p.status}</span>
+                </div>
+                <p class="text-xs text-slate-600">Metode: <strong>${p.method}</strong> • Pengirim: ${p.senderName} • Tgl: ${formatDateID(p.payDate)}</p>
+                ${p.note ? `<p class="text-xs text-slate-500 italic">"${p.note}"</p>` : ''}
+              </div>
+              <div class="text-left sm:text-right shrink-0">
+                <p class="text-base font-extrabold text-navy-900">${formatRupiah(p.amount)}</p>
+                <p class="text-[11px] text-slate-400">ID: ${p.id}</p>
+              </div>
+            </div>
+          `;
+        }).join('');
+      },
+
+      switchAdminTab(tab) {
+        const tabs = ['payments', 'deeds', 'import-docx', 'import-bulk', 'members'];
+        tabs.forEach(t => {
+          document.getElementById(`admin-panel-${t}`).classList.toggle('hidden', t !== tab);
+          const btn = document.getElementById(`admin-tab-${t}`);
+          if (btn) {
+            btn.className = t === tab
+              ? 'px-4 py-2 rounded-xl bg-gold-500 text-navy-950 font-bold text-xs sm:text-sm transition'
+              : 'px-4 py-2 rounded-xl bg-navy-800 text-slate-200 font-semibold text-xs sm:text-sm hover:bg-navy-700 transition';
+          }
+        });
+        if (tab === 'members') this.renderAdminMembers();
+      },
+
+      renderAdminMembers() {
+        const tbody = document.getElementById('admin-members-table');
+        if (!tbody) return;
+        const q = (document.getElementById('member-search-input')?.value || '').toLowerCase();
+        const tierFilter = document.getElementById('member-filter-tier')?.value || 'Semua';
+
+        const totalAll = state.members.length;
+        const premCount = state.members.filter(m => m.tier === 'premium').length;
+        const freeCount = totalAll - premCount;
+        document.getElementById('stat-members-total').textContent = totalAll;
+        document.getElementById('stat-members-premium').textContent = premCount;
+        document.getElementById('stat-members-gratis').textContent = freeCount;
+
+        const filtered = state.members.filter(m => {
+          const matchQ = (m.name || '').toLowerCase().includes(q) || (m.email || '').toLowerCase().includes(q);
+          const matchT = tierFilter === 'Semua' || m.tier === tierFilter;
+          return matchQ && matchT;
+        });
+
+        if (!filtered.length) {
+          tbody.innerHTML = `<tr><td colspan="4" class="px-4 py-8 text-center text-slate-500 text-xs">Tidak ada user yang ditemukan.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = filtered.map(m => {
+          const isPrem = m.tier === 'premium';
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="px-4 py-3">
+                <p class="font-semibold text-navy-900">${m.name}</p>
+                <p class="text-xs text-slate-500">${m.email}</p>
+              </td>
+              <td class="px-4 py-3">
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${isPrem ? 'bg-gold-100 text-gold-700' : 'bg-emerald-100 text-emerald-700'}">
+                  ${isPrem ? 'PREMIUM' : 'GRATIS'}
+                </span>
+              </td>
+              <td class="px-4 py-3 text-xs text-slate-600">
+                ${isPrem && m.expiry ? formatDateID(m.expiry) : '-'}
+              </td>
+              <td class="px-4 py-3 text-right space-x-1.5 whitespace-nowrap">
+                ${isPrem
+                  ? `<button onclick="app.setMemberTier('${m.id}', 'premium', 30)" class="px-2.5 py-1 rounded-lg bg-gold-100 hover:bg-gold-200 text-gold-700 text-[11px] font-bold">+30 Hr</button>
+                     <button onclick="app.setMemberTier('${m.id}', 'gratis')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold">Ke Gratis</button>`
+                  : `<button onclick="app.setMemberTier('${m.id}', 'premium', 30)" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold">Upgrade 30 Hr</button>
+                     <button onclick="app.setMemberTier('${m.id}', 'premium', 365)" class="px-2.5 py-1 rounded-lg bg-navy-900 hover:bg-navy-800 text-gold-400 text-[11px] font-bold">1 Thn</button>`
+                }
+                <button onclick="app.deleteMember('${m.id}')" class="px-2 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-[11px] font-semibold"><i class="fa-solid fa-trash-can"></i></button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      },
+
+      openMemberFormModal() {
+        document.getElementById('mf-name').value = '';
+        document.getElementById('mf-email').value = '';
+        document.getElementById('mf-tier').value = 'gratis';
+        document.getElementById('mf-days').value = '30';
+        document.getElementById('modal-member-form').classList.remove('hidden');
+      },
+
+      async saveMember(e) {
+        e.preventDefault();
+        const tier = document.getElementById('mf-tier').value;
+        const days = Number(document.getElementById('mf-days').value || 30);
+        const member = {
+          id: 'mem-' + Date.now(),
+          name: document.getElementById('mf-name').value.trim(),
+          email: document.getElementById('mf-email').value.trim().toLowerCase(),
+          role: 'member',
+          tier,
+          expiry: tier === 'premium' ? new Date(Date.now() + days * 86400000).toISOString() : null,
+          createdAt: new Date().toISOString()
+        };
+        state.members.unshift(member);
+        if (db && fbUser) {
+          try { await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'members', member.id), member); } catch {}
+        }
+        this.closeModal('modal-member-form');
+        this.renderAdminMembers();
+        toast(`User ${member.name} berhasil ditambahkan!`, 'success');
+      },
+
+      async setMemberTier(id, tier, days = 30) {
+        const m = state.members.find(x => x.id === id);
+        if (!m) return;
+        m.tier = tier;
+        if (tier === 'premium') {
+          const baseTime = (m.expiry && new Date(m.expiry).getTime() > Date.now()) ? new Date(m.expiry).getTime() : Date.now();
+          m.expiry = new Date(baseTime + days * 86400000).toISOString();
+        } else {
+          m.expiry = null;
+        }
+        if (db && fbUser) {
+          try { await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'members', m.id), m); } catch {}
+        }
+        this.renderAdminMembers();
+        toast(`Status ${m.name} diubah menjadi ${tier === 'premium' ? 'Premium' : 'Gratis'}.`, 'success');
+      },
+
+      async deleteMember(id) {
+        state.members = state.members.filter(x => x.id !== id);
+        if (db && fbUser) {
+          try { await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'members', id)); } catch {}
+        }
+        this.renderAdminMembers();
+        toast('User berhasil dihapus.', 'info');
+      },
+
+      setupDocxDropzone() {
+        const dz = document.getElementById('docx-dropzone');
+        if (!dz) return;
+        ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => {
+          e.preventDefault();
+          dz.classList.add('border-navy-700', 'bg-navy-50');
+        }));
+        ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => {
+          e.preventDefault();
+          dz.classList.remove('border-navy-700', 'bg-navy-50');
+        }));
+        dz.addEventListener('drop', e => {
+          if (e.dataTransfer?.files?.length) this.handleDocxFiles(e.dataTransfer.files);
+        });
+      },
+
+      async handleDocxFiles(fileList) {
+        const warnBox = document.getElementById('docx-warning');
+        const warnText = document.getElementById('docx-warning-text');
+        warnBox.classList.add('hidden');
+        const skippedDoc = [];
+
+        const defaultCat = document.getElementById('docx-category').value;
+        const defaultAcc = document.getElementById('docx-access').value;
+        const defaultB2 = document.getElementById('docx-b2-url').value.trim();
+
+        for (const file of Array.from(fileList)) {
+          const lower = file.name.toLowerCase();
+          if (lower.endsWith('.doc') && !lower.endsWith('.docx')) {
+            skippedDoc.push(file.name);
+            continue;
+          }
+          if (!lower.endsWith('.docx')) continue;
+          try {
+            const arrayBuffer = await file.arrayBuffer();
+            const result = typeof mammoth !== 'undefined'
+              ? await mammoth.extractRawText({ arrayBuffer })
+              : { value: '(Library mammoth.js belum termuat)' };
+            const cleanTitle = file.name.replace(/\.docx$/i, '').replace(/[_-]+/g, ' ').trim();
+            const rawText = (result.value || '').trim();
+            const summary = rawText.replace(/\s+/g, ' ').slice(0, 140) || `Draft akta hasil import dari ${file.name}`;
+            state.docxQueue.push({
+              id: 'docx-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+              title: cleanTitle,
+              category: defaultCat,
+              access: defaultAcc,
+              b2Url: defaultB2,
+              summary,
+              content: rawText || '(Isi teks kosong)'
+            });
+          } catch (err) {
+            toast(`Gagal membaca ${file.name}`, 'error');
+          }
+        }
+
+        if (skippedDoc.length) {
+          warnBox.classList.remove('hidden');
+          warnText.textContent = `File format lama (.doc) dilewati: ${skippedDoc.join(', ')}. Silakan konversi ke format .docx di Microsoft Word terlebih dahulu.`;
+        }
+        this.renderDocxQueue();
+      },
+
+      renderDocxQueue() {
+        const wrap = document.getElementById('docx-queue-wrap');
+        const list = document.getElementById('docx-queue-list');
+        if (!state.docxQueue.length) {
+          wrap.classList.add('hidden');
+          return;
+        }
+        wrap.classList.remove('hidden');
+        document.getElementById('docx-queue-count').textContent = `${state.docxQueue.length} file .docx siap disimpan ke katalog`;
+        list.innerHTML = state.docxQueue.map((item, idx) => `
+          <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <input value="${item.title.replace(/"/g, '&quot;')}" onchange="app.updateDocxItem(${idx}, 'title', this.value)" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-navy-900 bg-white" />
+                <select onchange="app.updateDocxItem(${idx}, 'category', this.value)" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-white">
+                  ${['Korporasi', 'Properti', 'Perjanjian', 'Keluarga', 'Umum'].map(c => `<option value="${c}" ${item.category === c ? 'selected' : ''}>${c}</option>`).join('')}
+                </select>
+                <select onchange="app.updateDocxItem(${idx}, 'access', this.value)" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-white">
+                  <option value="premium" ${item.access === 'premium' ? 'selected' : ''}>Premium</option>
+                  <option value="gratis" ${item.access === 'gratis' ? 'selected' : ''}>Gratis</option>
+                </select>
+              </div>
+              <button onclick="app.removeDocxItem(${idx})" class="text-red-500 hover:text-red-700 p-1"><i class="fa-solid fa-trash-can text-xs"></i></button>
+            </div>
+            <input value="${(item.b2Url || '').replace(/"/g, '&quot;')}" placeholder="Link Download Backblaze B2 (opsional)" onchange="app.updateDocxItem(${idx}, 'b2Url', this.value)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-white" />
+            <p class="text-[11px] text-slate-500 line-clamp-2 font-serif">${item.content}</p>
+          </div>
+        `).join('');
+      },
+
+      updateDocxItem(idx, key, val) {
+        if (state.docxQueue[idx]) state.docxQueue[idx][key] = val;
+      },
+      removeDocxItem(idx) {
+        state.docxQueue.splice(idx, 1);
+        this.renderDocxQueue();
+      },
+      clearDocxQueue() {
+        state.docxQueue = [];
+        document.getElementById('docx-file-input').value = '';
+        this.renderDocxQueue();
+      },
+
+      async saveDocxQueue() {
+        if (!state.docxQueue.length) return;
+        const count = state.docxQueue.length;
+        for (const deed of state.docxQueue) {
+          state.deeds.unshift(deed);
+          if (db && fbUser) {
+            try { await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'deeds', deed.id), deed); } catch {}
+          }
+        }
+        this.clearDocxQueue();
+        this.renderCatalog(true);
+        this.renderAdminDeeds();
+        toast(`${count} draft akta .docx berhasil ditambahkan ke katalog!`, 'success');
+      },
+
+      downloadTemplate(type = 'csv') {
+        const headers = [['judul', 'kategori', 'akses', 'link_backblaze', 'ringkasan', 'isi_preview']];
+        const sample = [
+          ['Akta Kuasa Menjual Properti', 'Properti', 'premium', 'https://f005.backblazeb2.com/file/aktapro-demo/Kuasa_Menjual.docx', 'Draft kuasa menjual tanah dan bangunan di hadapan notaris.', 'SURAT KUASA MENJUAL\nYang bertanda tangan di bawah ini memberikan kuasa penuh...'],
+          ['Surat Perjanjian Pinjam Pakai', 'Perjanjian', 'gratis', 'https://f005.backblazeb2.com/file/aktapro-demo/Pinjam_Pakai.docx', 'Template pinjam pakai rumah atau kantor tanpa biaya sewa.', 'PERJANJIAN PINJAM PAKAI\nPada hari ini para pihak sepakat...']
+        ];
+        if (typeof XLSX !== 'undefined') {
+          const wb = XLSX.utils.book_new();
+          const ws = XLSX.utils.aoa_to_sheet([...headers, ...sample]);
+          XLSX.utils.book_append_sheet(wb, ws, 'Template_Akta');
+          XLSX.writeFile(wb, `template_import_aktapro.${type === 'xlsx' ? 'xlsx' : 'csv'}`);
+          toast(`Template ${type.toUpperCase()} berhasil diunduh!`, 'success');
+        } else {
+          toast('Library SheetJS belum siap.', 'error');
+        }
+      },
+
+      handleBulkFile(e) {
+        const file = e.target.files?.[0];
+        if (!file || typeof XLSX === 'undefined') return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const wb = XLSX.read(ev.target.result, { type: 'array' });
+            const sheet = wb.Sheets[wb.SheetNames[0]];
+            const json = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+            state.bulkRows = json.map((r, i) => ({
+              id: 'bulk-' + Date.now() + '-' + i,
+              title: String(r.judul || r.Judul || `Draft Akta #${i + 1}`).trim(),
+              category: String(r.kategori || r.Kategori || 'Umum').trim(),
+              access: String(r.akses || r.Akses || 'gratis').toLowerCase().includes('prem') ? 'premium' : 'gratis',
+              b2Url: String(r.link_backblaze || r.Link_Backblaze || r.b2Url || '').trim(),
+              summary: String(r.ringkasan || r.Ringkasan || '').trim(),
+              content: String(r.isi_preview || r.Isi_Preview || r.isi || '').trim() || 'Silakan unduh file lengkap melalui tombol Download Backblaze B2.'
+            })).filter(x => x.title);
+
+            const wrap = document.getElementById('bulk-preview-wrap');
+            wrap.classList.toggle('hidden', !state.bulkRows.length);
+            document.getElementById('bulk-preview-count').textContent = `${state.bulkRows.length} baris siap diimport`;
+            document.getElementById('bulk-preview-table').innerHTML = state.bulkRows.slice(0, 15).map(r => `
+              <tr>
+                <td class="px-3 py-2 font-semibold text-navy-900">${r.title}</td>
+                <td class="px-3 py-2 text-slate-600">${r.category}</td>
+                <td class="px-3 py-2 uppercase font-bold ${r.access === 'premium' ? 'text-gold-700' : 'text-emerald-700'}">${r.access}</td>
+                <td class="px-3 py-2 text-blue-600 truncate max-w-[160px]">${r.b2Url || '-'}</td>
+              </tr>
+            `).join('');
+            toast(`${state.bulkRows.length} baris berhasil dibaca.`, 'info');
+          } catch {
+            toast('Gagal membaca file Excel/CSV.', 'error');
+          }
+        };
+        reader.readAsArrayBuffer(file);
+      },
+
+      async confirmBulkImport() {
+        if (!state.bulkRows.length) return;
+        const count = state.bulkRows.length;
+        for (const deed of state.bulkRows) {
+          state.deeds.unshift(deed);
+          if (db && fbUser) {
+            try { await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'deeds', deed.id), deed); } catch {}
+          }
+        }
+        state.bulkRows = [];
+        document.getElementById('bulk-file-input').value = '';
+        document.getElementById('bulk-preview-wrap').classList.add('hidden');
+        this.renderCatalog(true);
+        this.renderAdminDeeds();
+        toast(`${count} draft akta berhasil diimport secara massal!`, 'success');
+      },
+
+      renderAdminPayments() {
+        const wrap = document.getElementById('admin-payments-list');
+        if (!wrap) return;
+        const pendingCount = state.payments.filter(p => p.status === 'Menunggu Verifikasi').length;
+        document.getElementById('admin-pending-badge').textContent = `${pendingCount} Menunggu`;
+
+        if (!state.payments.length) {
+          wrap.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-500 text-sm">Belum ada konfirmasi pembayaran masuk.</div>`;
+          return;
+        }
+
+        wrap.innerHTML = state.payments.map(p => {
+          const stClass = p.status === 'Disetujui'
+            ? 'bg-emerald-100 text-emerald-700'
+            : p.status === 'Ditolak'
+              ? 'bg-red-100 text-red-700'
+              : 'bg-amber-100 text-amber-800';
+          return `
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col md:flex-row justify-between gap-4">
+              <div class="flex gap-4">
+                ${p.proofImage ? `<img src="${p.proofImage}" alt="Bukti" class="w-20 h-20 object-cover rounded-xl border border-slate-200 shrink-0" />` : `<div class="w-20 h-20 rounded-xl bg-slate-100 flex items-center justify-center text-slate-400 text-xs shrink-0">No Img</div>`}
+                <div class="space-y-1">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <h4 class="font-bold text-navy-900 text-sm">${p.userName} (${p.userEmail})</h4>
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${stClass}">${p.status}</span>
+                  </div>
+                  <p class="text-xs text-slate-600">Paket: <strong>${p.planName}</strong> — <strong class="text-navy-900">${formatRupiah(p.amount)}</strong></p>
+                  <p class="text-xs text-slate-500">Metode: <strong>${p.method}</strong> • Pengirim: ${p.senderName} • Tgl: ${formatDateID(p.payDate)}</p>
+                  ${p.note ? `<p class="text-xs text-slate-500 italic">"${p.note}"</p>` : ''}
+                </div>
+              </div>
+              <div class="flex sm:flex-col justify-end gap-2 shrink-0">
+                ${p.status === 'Menunggu Verifikasi' ? `
+                  <button onclick="app.updatePaymentStatus('${p.id}', 'Disetujui')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                    <i class="fa-solid fa-check mr-1"></i>Setujui &amp; Aktifkan Premium
+                  </button>
+                  <button onclick="app.updatePaymentStatus('${p.id}', 'Ditolak')" class="px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs font-bold transition">
+                    <i class="fa-solid fa-xmark mr-1"></i>Tolak
+                  </button>
+                ` : `<span class="text-xs text-slate-400 font-medium self-center">Telah diproses</span>`}
+              </div>
+            </div>
+          `;
+        }).join('');
+      },
+
+      async updatePaymentStatus(id, status) {
+        const pay = state.payments.find(p => p.id === id);
+        if (!pay) return;
+        pay.status = status;
+        if (db && fbUser) {
+          try {
+            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'payments', id), pay);
+            if (status === 'Disetujui') {
+              const expiry = new Date(Date.now() + (pay.days || 30) * 86400000).toISOString();
+              await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'members', pay.userId), {
+                id: pay.userId, name: pay.userName, email: pay.userEmail, role: 'member', tier: 'premium', expiry
+              });
+            }
+          } catch {}
+        }
+        this.renderAdminPayments();
+        this.renderRiwayat();
+        toast(`Pembayaran ${status.toLowerCase()}!`, status === 'Disetujui' ? 'success' : 'warning');
+      },
+
+      renderAdminDeeds() {
+        const tbody = document.getElementById('admin-deeds-table');
+        if (!tbody) return;
+        tbody.innerHTML = state.deeds.map(d => `
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-3 font-semibold text-navy-900">${d.title}</td>
+            <td class="px-4 py-3 text-slate-600">${d.category}</td>
+            <td class="px-4 py-3">
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${d.access === 'premium' ? 'bg-gold-100 text-gold-700' : 'bg-emerald-100 text-emerald-700'}">
+                ${d.access.toUpperCase()}
+              </span>
+            </td>
+            <td class="px-4 py-3">
+              ${d.b2Url ? `<span class="text-[11px] font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md"><i class="fa-solid fa-cloud mr-1"></i>Ada</span>` : `<span class="text-[11px] text-slate-400">-</span>`}
+            </td>
+            <td class="px-4 py-3 text-right space-x-2">
+              <button onclick="app.openDeedFormModal('${d.id}')" class="text-navy-700 hover:underline text-xs font-semibold">Edit</button>
+              <button onclick="app.deleteDeed('${d.id}')" class="text-red-600 hover:underline text-xs font-semibold">Hapus</button>
+            </td>
+          </tr>
+        `).join('');
+      },
+
+      openDeedFormModal(id = '') {
+        const d = id ? state.deeds.find(x => x.id === id) : null;
+        document.getElementById('deed-form-title').textContent = d ? 'Edit Draft Akta' : 'Tambah Draft Akta Baru';
+        document.getElementById('df-id').value = d ? d.id : '';
+        document.getElementById('df-title').value = d ? d.title : '';
+        document.getElementById('df-category').value = d ? d.category : 'Korporasi';
+        document.getElementById('df-access').value = d ? d.access : 'gratis';
+        document.getElementById('df-summary').value = d ? d.summary : '';
+        document.getElementById('df-b2-url').value = d ? (d.b2Url || '') : '';
+        document.getElementById('df-content').value = d ? d.content : '';
+        document.getElementById('modal-deed-form').classList.remove('hidden');
+      },
+
+      async saveDeed(e) {
+        e.preventDefault();
+        const existingId = document.getElementById('df-id').value;
+        const b2Url = document.getElementById('df-b2-url').value.trim();
+        if (b2Url && !/^https?:\/\//i.test(b2Url)) {
+          toast('Link Backblaze B2 harus diawali https:// atau http://', 'warning');
+          return;
+        }
+        const deed = {
+          id: existingId || 'deed-' + Date.now(),
+          title: document.getElementById('df-title').value.trim(),
+          category: document.getElementById('df-category').value,
+          access: document.getElementById('df-access').value,
+          summary: document.getElementById('df-summary').value.trim(),
+          b2Url,
+          content: document.getElementById('df-content').value
+        };
+        const idx = state.deeds.findIndex(x => x.id === deed.id);
+        if (idx >= 0) state.deeds[idx] = deed;
+        else state.deeds.unshift(deed);
+
+        if (db && fbUser) {
+          try { await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'deeds', deed.id), deed); } catch {}
+        }
+        this.closeModal('modal-deed-form');
+        this.renderCatalog();
+        this.renderAdminDeeds();
+        toast('Draft akta berhasil disimpan!', 'success');
+      },
+
+      async deleteDeed(id) {
+        state.deeds = state.deeds.filter(d => d.id !== id);
+        if (db && fbUser) {
+          try { await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'deeds', id)); } catch {}
+        }
+        this.renderCatalog();
+        this.renderAdminDeeds();
+        toast('Draft akta telah dihapus.', 'info');
+      }
+    };
+
+    window.app = app;
+    window.addEventListener('DOMContentLoaded', () => app.init());
+  </script>
+</body>
+</html>
